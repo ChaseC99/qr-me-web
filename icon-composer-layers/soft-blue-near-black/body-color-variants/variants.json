@@ -1,0 +1,98 @@
+[
+  {
+    "id": "A",
+    "name": "Original black",
+    "color": "#1B1B1B",
+    "slug": "a-original-black"
+  },
+  {
+    "id": "B",
+    "name": "Soft charcoal",
+    "color": "#363B40",
+    "slug": "b-soft-charcoal"
+  },
+  {
+    "id": "C",
+    "name": "Blue black",
+    "color": "#101F2B",
+    "slug": "c-blue-black"
+  },
+  {
+    "id": "D",
+    "name": "Warm charcoal",
+    "color": "#3B3432",
+    "slug": "d-warm-charcoal"
+  },
+  {
+    "id": "E",
+    "name": "Deep navy",
+    "color": "#173754",
+    "slug": "e-deep-navy"
+  },
+  {
+    "id": "F",
+    "name": "Slate blue",
+    "color": "#36566B",
+    "slug": "f-slate-blue"
+  },
+  {
+    "id": "G",
+    "name": "Steel blue",
+    "color": "#607F91",
+    "slug": "g-steel-blue"
+  },
+  {
+    "id": "H",
+    "name": "Muted teal",
+    "color": "#2C646A",
+    "slug": "h-muted-teal"
+  },
+  {
+    "id": "I",
+    "name": "Petrol",
+    "color": "#145563",
+    "slug": "i-petrol"
+  },
+  {
+    "id": "J",
+    "name": "Cobalt",
+    "color": "#2450A1",
+    "slug": "j-cobalt"
+  },
+  {
+    "id": "K",
+    "name": "Indigo",
+    "color": "#383B6A",
+    "slug": "k-indigo"
+  },
+  {
+    "id": "L",
+    "name": "Smoky plum",
+    "color": "#574258",
+    "slug": "l-smoky-plum"
+  },
+  {
+    "id": "M",
+    "name": "Copper",
+    "color": "#925C43",
+    "slug": "m-copper"
+  },
+  {
+    "id": "N",
+    "name": "Sand",
+    "color": "#BBA68D",
+    "slug": "n-sand"
+  },
+  {
+    "id": "O",
+    "name": "Ice blue",
+    "color": "#B6D9E5",
+    "slug": "o-ice-blue"
+  },
+  {
+    "id": "P",
+    "name": "Frost",
+    "color": "#F0F4F2",
+    "slug": "p-frost"
+  }
+]

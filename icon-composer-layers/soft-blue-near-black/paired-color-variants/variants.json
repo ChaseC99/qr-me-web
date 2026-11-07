@@ -1,0 +1,66 @@
+[
+  {
+    "id": "A",
+    "name": "Neutral gray",
+    "body": "#292929",
+    "pixels": "#929292",
+    "lightness": 0.49,
+    "slug": "a-neutral-gray"
+  },
+  {
+    "id": "B",
+    "name": "Cool gray",
+    "body": "#303B44",
+    "pixels": "#91979C",
+    "lightness": 0.47,
+    "slug": "b-cool-gray"
+  },
+  {
+    "id": "C",
+    "name": "Ink blue",
+    "body": "#173754",
+    "pixels": "#8293A3",
+    "lightness": 0.46,
+    "slug": "c-ink-blue"
+  },
+  {
+    "id": "D",
+    "name": "Slate blue",
+    "body": "#36566B",
+    "pixels": "#8C9FAB",
+    "lightness": 0.43,
+    "slug": "d-slate-blue"
+  },
+  {
+    "id": "E",
+    "name": "Muted teal",
+    "body": "#24585C",
+    "pixels": "#89A5A7",
+    "lightness": 0.46,
+    "slug": "e-muted-teal"
+  },
+  {
+    "id": "F",
+    "name": "Indigo",
+    "body": "#383B6A",
+    "pixels": "#9495AF",
+    "lightness": 0.46,
+    "slug": "f-indigo"
+  },
+  {
+    "id": "G",
+    "name": "Warm stone",
+    "body": "#493E35",
+    "pixels": "#A09B96",
+    "lightness": 0.48,
+    "slug": "g-warm-stone"
+  },
+  {
+    "id": "H",
+    "name": "Smoky plum",
+    "body": "#594258",
+    "pixels": "#A599A5",
+    "lightness": 0.46,
+    "slug": "h-smoky-plum"
+  }
+]

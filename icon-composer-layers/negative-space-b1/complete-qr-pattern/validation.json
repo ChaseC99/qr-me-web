@@ -1,0 +1,12 @@
+{
+  "chunky": {
+    "underlying_pattern_identical_before_and_after_mask": true,
+    "silhouette_changes_outside_person_mask": 0,
+    "opaque_ink_pixels_inside_person_mask": 0
+  },
+  "fine": {
+    "underlying_pattern_identical_before_and_after_mask": true,
+    "silhouette_changes_outside_person_mask": 0,
+    "opaque_ink_pixels_inside_person_mask": 0
+  }
+}

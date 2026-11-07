@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>QRMe · 01-background</title>
+  <desc>QRMe connected-grid logo, traced as editable vector shapes from the selected soft-blue/near-black concept. Background, QR, and person are independent layers. No embedded raster artwork.</desc>
+<defs><path id="icon-shape" d="M249.905 0 H774.095 C912.254 0 1024 111.746 1024 249.905 V774.095 C1024 912.254 912.254 1024 774.095 1024 H249.905 C111.746 1024 0 912.254 0 774.095 V249.905 C0 111.746 111.746 0 249.905 0 Z"/><path id="person-shape" d="M675.556 418.54 C748.698 418.54 807.619 481.524 807.619 562.794 C807.619 618.667 776.127 665.397 730.413 688.762 C763.937 701.968 797.46 727.365 822.857 754.794 C848.254 784.254 864.508 825.905 873.651 868.571 C882.794 910.222 884.825 962.032 881.778 1032.127 H443.937 C438.857 975.238 441.905 929.524 449.016 887.873 C456.127 843.175 470.349 800.508 494.73 773.079 C524.19 732.444 565.841 708.063 608.508 688.762 C563.81 664.381 534.349 617.651 534.349 562.794 C534.349 483.556 599.365 418.54 675.556 418.54 Z"/><clipPath id="icon-clip"><use href="#icon-shape"/></clipPath></defs>
+  <g id="01-background" inkscape:groupmode="layer" inkscape:label="01 · App blue background">
+    <use href="#icon-shape" fill="#A8EDFE"/>
+  </g>
+</svg>

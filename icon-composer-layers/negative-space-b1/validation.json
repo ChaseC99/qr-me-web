@@ -1,0 +1,21 @@
+{
+  "reference": "output/imagegen/negative-space-refinements/b1-narrower-shoulders.png",
+  "svg": "public/logo-negative-space-b1.svg",
+  "comparison_size": [
+    1254,
+    1254
+  ],
+  "silhouette_intersection_over_union": 0.9974079848780253,
+  "silhouette_mismatch_pixels": 916,
+  "boundary_distance_pixels": {
+    "mean": 0.07400210509270505,
+    "p95": 1.0,
+    "max": 1.0
+  },
+  "separate_layers_vs_master_alpha_max_difference": 1,
+  "separate_layers_vs_master_threshold_mismatch_pixels": 1,
+  "transparent_head_and_shoulders": true,
+  "visible_layer_count": 3,
+  "embedded_raster_images": 0,
+  "notes": "Shape comparison at luminance threshold 128. Source texture replaced with solid black. Separate-layer composition differs by at most 1/255 alpha, solely due to rounding."
+}

@@ -1,0 +1,23 @@
+{
+  "01-stepped": {
+    "original_qr_modules_preserved": true,
+    "original_finder_centers_preserved": true,
+    "original_vector_path_coordinates_preserved": true,
+    "person_silhouette_mismatch_pixels": 0,
+    "person_boundary_max_alpha_rounding_difference": 11
+  },
+  "02-broken": {
+    "original_qr_modules_preserved": true,
+    "original_finder_centers_preserved": true,
+    "original_vector_path_coordinates_preserved": true,
+    "person_silhouette_mismatch_pixels": 0,
+    "person_boundary_max_alpha_rounding_difference": 2
+  },
+  "03-staggered": {
+    "original_qr_modules_preserved": true,
+    "original_finder_centers_preserved": true,
+    "original_vector_path_coordinates_preserved": true,
+    "person_silhouette_mismatch_pixels": 0,
+    "person_boundary_max_alpha_rounding_difference": 14
+  }
+}

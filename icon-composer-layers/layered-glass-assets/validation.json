@@ -1,0 +1,33 @@
+{
+  "canvas": [
+    1024,
+    1024
+  ],
+  "viewBox": [
+    0,
+    0,
+    1254,
+    1254
+  ],
+  "plate_bounds": [
+    145,
+    153,
+    1105,
+    1113
+  ],
+  "qr_bounds": [
+    205,
+    213,
+    1045,
+    1053
+  ],
+  "quiet_zone": 60,
+  "person_bottom": 1113,
+  "palette_back_to_front": {
+    "base": "#279DC6",
+    "plate": "#70CBE5",
+    "pixels": "#C0EFF9",
+    "person": "#F5FDFF"
+  },
+  "original_backup": "/var/folders/56/z7kc8vh54f77bxtsm49lgc200000gn/T/qrme-before-layer-feedback-ma3j7c85"
+}

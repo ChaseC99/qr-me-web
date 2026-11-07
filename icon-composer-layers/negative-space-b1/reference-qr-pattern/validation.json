@@ -1,0 +1,7 @@
+{
+  "source_grid_reconstruction_mismatch_pixels": 0,
+  "stylized_grid_module_center_mismatches": 0,
+  "approved_person_path_preserved": true,
+  "added_contour_outer_width_viewbox_units": 8,
+  "person_definition_is_separate_layer": true
+}

@@ -1,0 +1,8 @@
+Generated with the built-in image_gen tool.
+Edit target: b1-light-frame.png
+
+Use case: precise-object-edit / logo-brand.
+Edit the attached B1 QRMe logo with ONE localized change: make the white negative-space person's shoulders and torso about 20% narrower horizontally, centered under the existing head. Original torso width is about 585 pixels in this 1254px reference; aim for about 465-475 pixels, with both shoulder edges moved inward equally. Keep the head EXACTLY the same size, circular shape, and position. Keep the top of the shoulders, the head-to-body join, and bottom baseline at their existing heights; the shoulders should have a gently rounded natural curve, just less broad.
+Preserve the entire rest of the reference: same canvas, same scale and framing, same three QR finder corners, same QR center modules, same rounded corners, same white channels beside the head, same flat solid black and white palette. Maintain the person as a WHITE negative-space cutout opening into the white bottom margin. Reconcile only the immediately adjacent black contours with the narrower shoulders; keep the slim right-side frame light, do not introduce a large solid black bottom-right block. Do not change or move the QR motifs, do not shrink the head, do not redesign the logo, do not add bottom enclosure.
+Output one clean flat black-and-white logo on pure white, with no text, labels, shadows, gradient, gloss, texture or mockup. Match the reference everywhere outside the shoulder/torso contour adjustment.
+
