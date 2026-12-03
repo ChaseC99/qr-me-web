@@ -2,6 +2,8 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'rea
 import AppDownloadDialog from './AppDownloadDialog';
 import DropdownSelect from './DropdownSelect';
 import WebsiteQrForm from './qr-forms/WebsiteQrForm';
+import SmsQrForm from './qr-forms/SmsQrForm';
+import { emptySms, sampleSms, smsQr } from '../qr/sms';
 import EmailQrForm from './qr-forms/EmailQrForm';
 import { emptyEmail, sampleEmail, emailQr, emailRecipientTypes } from '../qr/email';
 import WifiQrForm from './qr-forms/WifiQrForm';
@@ -17,6 +19,7 @@ import {
 import './QrGenerator.css';
 
 const icons = {
+    sms: <path d="M4 4h16v12H9l-5 4V4Z"/>,
     wifi: <><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/></>,
     info: <><circle cx="12" cy="12" r="9"/><path d="M10 11h2v6m-2 0h4"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></>,
     edit: <path d="m4 16-1 5 5-1L19 9l-4-4L4 16Zm12-12 4 4 1-1a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0l-1 1Z" fill="currentColor" stroke="none"/>,
@@ -245,6 +248,7 @@ const qrTypes = [
     { id: 'website', label: 'Website', icon: 'link', headline: 'website', description: 'Share a link with a QR code that opens your website right in their browser.' },
     { id: 'wifi', label: 'Wi-Fi', icon: 'wifi', headline: 'Wi-Fi', description: 'Connect to the Wi-Fi network by simply scanning the QR code' },
     { id: 'email', label: 'Email', icon: 'mail', headline: 'email', description: 'Make it easy to reach you with a ready-to-compose email.' },
+    { id: 'sms', label: 'SMS', icon: 'sms', headline: 'message', description: 'Start a text conversation with a phone number and an optional message.' },
 ] as const;
 type QrType = typeof qrTypes[number]['id'];
 
@@ -256,6 +260,8 @@ export default function QrGenerator() {
     const wifiResult = useMemo(() => wifiQr(wifi), [wifi]);
     const [email, setEmail] = useState(emptyEmail);
     const emailResult = useMemo(() => emailQr(email), [email]);
+    const [sms, setSms] = useState(emptySms);
+    const smsResult = useMemo(() => smsQr(sms), [sms]);
     const selectedType = qrTypes.find(type => type.id === activeType)!;
     const typeLabel = selectedType.label;
     const [contact, setContact] = useState(emptyContact);
@@ -286,15 +292,18 @@ export default function QrGenerator() {
         website: { payload: websiteResult.url || websiteDraftUrl(website), empty: !website.trim(), error: websiteResult.error },
         wifi: wifiResult,
         email: emailResult,
+        sms: smsResult,
     };
     const draft = results[activeType];
     const isExample = draft.empty;
     const previewUrl = results.website.empty ? 'https://example.com/' : results.website.payload;
+    const previewSms = smsResult.empty ? sampleSms : sms;
     const previewEmail = emailResult.empty ? sampleEmail : email;
     const previewWifi = wifiResult.empty ? sampleWifi : wifi;
     const examples: Record<QrType, string> = {
         contact: contactVCard(sampleContact), website: 'https://example.com/', wifi: wifiQr(sampleWifi).payload,
         email: emailQr(sampleEmail).payload,
+        sms: smsQr(sampleSms).payload,
     };
     const payload = isExample ? examples[activeType] : draft.payload;
     const matrix = useMemo(() => payload ? qrMatrix(payload) : null, [payload]);
@@ -500,6 +509,9 @@ export default function QrGenerator() {
                     <div role="tabpanel" id={`${formId}-email-panel`} aria-labelledby={`${formId}-email-tab`} hidden={activeType !== 'email'}>
                         <EmailQrForm value={email} onChange={setEmail} error={formError('email')}/>
                     </div>
+                    <div role="tabpanel" id={`${formId}-sms-panel`} aria-labelledby={`${formId}-sms-tab`} hidden={activeType !== 'sms'}>
+                        <SmsQrForm value={sms} onChange={setSms} error={formError('sms')}/>
+                    </div>
                 </form>
             </div>
             <div className="cq-preview-spotlight">
@@ -528,6 +540,10 @@ export default function QrGenerator() {
                                     .map(recipient => recipient.address).join('\n')}/>)}
                             <PreviewRow label="Subject" value={previewEmail.subject}/>
                             <PreviewRow value={previewEmail.body}/>
+                        </div>}
+                        {activeType === 'sms' && <div className="cq-contact-details" role="region" aria-label="SMS in the phone preview" tabIndex={0}>
+                            <PreviewRow icon="phone" value={previewSms.phone}/>
+                            <PreviewRow icon="sms" value={previewSms.message}/>
                         </div>}
                     </QrPhone>
                     <div className="cq-exports" role="group" aria-label="QR code exports"
