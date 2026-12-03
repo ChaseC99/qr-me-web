@@ -2,6 +2,8 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'rea
 import AppDownloadDialog from './AppDownloadDialog';
 import DropdownSelect from './DropdownSelect';
 import WebsiteQrForm from './qr-forms/WebsiteQrForm';
+import TextQrForm from './qr-forms/TextQrForm';
+import { sampleText, textQr } from '../qr/text';
 import PhoneQrForm from './qr-forms/PhoneQrForm';
 import { samplePhone, phoneQr } from '../qr/phone';
 import SmsQrForm from './qr-forms/SmsQrForm';
@@ -252,6 +254,7 @@ const qrTypes = [
     { id: 'email', label: 'Email', icon: 'mail', headline: 'email', description: 'Make it easy to reach you with a ready-to-compose email.' },
     { id: 'sms', label: 'SMS', icon: 'sms', headline: 'message', description: 'Start a text conversation with a phone number and an optional message.' },
     { id: 'phone', label: 'Phone', icon: 'phone', headline: 'number', description: 'Share a phone number with a QR code that opens the dialer.' },
+    { id: 'text', label: 'Text', icon: 'note', headline: 'text', description: 'Put a note, instructions, or any text into a QR code.' },
 ] as const;
 type QrType = typeof qrTypes[number]['id'];
 
@@ -267,6 +270,8 @@ export default function QrGenerator() {
     const smsResult = useMemo(() => smsQr(sms), [sms]);
     const [phone, setPhone] = useState('');
     const phoneResult = useMemo(() => phoneQr(phone), [phone]);
+    const [text, setText] = useState('');
+    const textResult = useMemo(() => textQr(text), [text]);
     const selectedType = qrTypes.find(type => type.id === activeType)!;
     const typeLabel = selectedType.label;
     const [contact, setContact] = useState(emptyContact);
@@ -299,10 +304,12 @@ export default function QrGenerator() {
         email: emailResult,
         sms: smsResult,
         phone: phoneResult,
+        text: textResult,
     };
     const draft = results[activeType];
     const isExample = draft.empty;
     const previewUrl = results.website.empty ? 'https://example.com/' : results.website.payload;
+    const previewText = textResult.empty ? sampleText : text;
     const previewPhone = phoneResult.empty ? samplePhone : phone;
     const previewSms = smsResult.empty ? sampleSms : sms;
     const previewEmail = emailResult.empty ? sampleEmail : email;
@@ -312,6 +319,7 @@ export default function QrGenerator() {
         email: emailQr(sampleEmail).payload,
         sms: smsQr(sampleSms).payload,
         phone: phoneQr(samplePhone).payload,
+        text: sampleText,
     };
     const payload = isExample ? examples[activeType] : draft.payload;
     const matrix = useMemo(() => payload ? qrMatrix(payload) : null, [payload]);
@@ -523,6 +531,9 @@ export default function QrGenerator() {
                     <div role="tabpanel" id={`${formId}-phone-panel`} aria-labelledby={`${formId}-phone-tab`} hidden={activeType !== 'phone'}>
                         <PhoneQrForm value={phone} onChange={setPhone} error={formError('phone')}/>
                     </div>
+                    <div role="tabpanel" id={`${formId}-text-panel`} aria-labelledby={`${formId}-text-tab`} hidden={activeType !== 'text'}>
+                        <TextQrForm value={text} onChange={setText} error={formError('text')}/>
+                    </div>
                 </form>
             </div>
             <div className="cq-preview-spotlight">
@@ -558,6 +569,9 @@ export default function QrGenerator() {
                         </div>}
                         {activeType === 'phone' && <div className="cq-contact-details" role="region" aria-label="Phone number in the phone preview" tabIndex={0}>
                             <PreviewRow icon="phone" value={previewPhone}/>
+                        </div>}
+                        {activeType === 'text' && <div className="cq-contact-details" role="region" aria-label="Text in the phone preview" tabIndex={0}>
+                            <PreviewRow icon="note" value={previewText}/>
                         </div>}
                     </QrPhone>
                     <div className="cq-exports" role="group" aria-label="QR code exports"
