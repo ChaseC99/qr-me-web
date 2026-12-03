@@ -2,6 +2,8 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'rea
 import AppDownloadDialog from './AppDownloadDialog';
 import DropdownSelect from './DropdownSelect';
 import WebsiteQrForm from './qr-forms/WebsiteQrForm';
+import LocationQrForm from './qr-forms/LocationQrForm';
+import { emptyLocation, sampleLocation, locationQr } from '../qr/location';
 import TextQrForm from './qr-forms/TextQrForm';
 import { sampleText, textQr } from '../qr/text';
 import PhoneQrForm from './qr-forms/PhoneQrForm';
@@ -255,6 +257,7 @@ const qrTypes = [
     { id: 'sms', label: 'SMS', icon: 'sms', headline: 'message', description: 'Start a text conversation with a phone number and an optional message.' },
     { id: 'phone', label: 'Phone', icon: 'phone', headline: 'number', description: 'Quickly start a phone call straight from the QR code.' },
     { id: 'text', label: 'Text', icon: 'note', headline: 'text', description: 'Encode text directly into a QR code.' },
+    { id: 'location', label: 'Location', icon: 'pin', headline: 'location', description: 'Share a place with a QR code for its map coordinates.' },
 ] as const;
 type QrType = typeof qrTypes[number]['id'];
 
@@ -272,6 +275,8 @@ export default function QrGenerator() {
     const phoneResult = useMemo(() => phoneQr(phone), [phone]);
     const [text, setText] = useState('');
     const textResult = useMemo(() => textQr(text), [text]);
+    const [location, setLocation] = useState(emptyLocation);
+    const locationResult = useMemo(() => locationQr(location), [location]);
     const selectedType = qrTypes.find(type => type.id === activeType)!;
     const typeLabel = selectedType.label;
     const [contact, setContact] = useState(emptyContact);
@@ -305,10 +310,12 @@ export default function QrGenerator() {
         sms: smsResult,
         phone: phoneResult,
         text: textResult,
+        location: locationResult,
     };
     const draft = results[activeType];
     const isExample = draft.empty;
     const previewUrl = results.website.empty ? 'https://example.com/' : results.website.payload;
+    const previewLocation = locationResult.empty ? sampleLocation : location;
     const previewText = textResult.empty ? sampleText : text;
     const previewPhone = phoneResult.empty ? samplePhone : phone;
     const previewSms = smsResult.empty ? sampleSms : sms;
@@ -320,6 +327,7 @@ export default function QrGenerator() {
         sms: smsQr(sampleSms).payload,
         phone: phoneQr(samplePhone).payload,
         text: sampleText,
+        location: locationQr(sampleLocation).payload,
     };
     const payload = isExample ? examples[activeType] : draft.payload;
     const matrix = useMemo(() => payload ? qrMatrix(payload) : null, [payload]);
@@ -534,6 +542,9 @@ export default function QrGenerator() {
                     <div role="tabpanel" id={`${formId}-text-panel`} aria-labelledby={`${formId}-text-tab`} hidden={activeType !== 'text'}>
                         <TextQrForm value={text} onChange={setText} error={formError('text')}/>
                     </div>
+                    <div role="tabpanel" id={`${formId}-location-panel`} aria-labelledby={`${formId}-location-tab`} hidden={activeType !== 'location'}>
+                        <LocationQrForm value={location} onChange={setLocation} error={formError('location')}/>
+                    </div>
                 </form>
             </div>
             <div className="cq-preview-spotlight">
@@ -572,6 +583,10 @@ export default function QrGenerator() {
                         </div>}
                         {activeType === 'text' && <div className="cq-contact-details" role="region" aria-label="Text in the phone preview" tabIndex={0}>
                             <PreviewRow icon="note" value={previewText}/>
+                        </div>}
+                        {activeType === 'location' && <div className="cq-contact-details" role="region" aria-label="Location in the phone preview" tabIndex={0}>
+                            <PreviewRow icon="pin" label="Latitude" value={previewLocation.latitude}/>
+                            <PreviewRow icon="pin" label="Longitude" value={previewLocation.longitude}/>
                         </div>}
                     </QrPhone>
                     <div className="cq-exports" role="group" aria-label="QR code exports"
