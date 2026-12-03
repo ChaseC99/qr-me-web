@@ -42,10 +42,10 @@ test('QR export events ignore missing or unknown methods', () => {
     assert.deepEqual(page.captured, []);
 });
 
-test('QR export events allowlist the type without capturing URL or contact content', () => {
+test('QR export events allowlist the type without capturing QR content', () => {
     const page = analyticsPage();
-    for (const qr_type of ['contact', 'website']) {
-        page.emit({ method: 'download_png', qr_type, url: 'https://private.example/secret', contact: 'Private', filename: 'private.png' });
+    for (const qr_type of ['contact', 'website', 'wifi']) {
+        page.emit({ method: 'download_png', qr_type, url: 'https://private.example/secret', contact: 'Private', filename: 'private.png', ssid: 'Private network', password: 'secret' });
     }
     for (const qr_type of ['https://private.example', { url: 'private' }, null]) {
         page.emit({ method: 'copy_image', qr_type });
@@ -53,6 +53,7 @@ test('QR export events allowlist the type without capturing URL or contact conte
     assert.deepEqual(page.captured, [
         ['QR Code Created', { method: 'download_png', qr_type: 'contact' }],
         ['QR Code Created', { method: 'download_png', qr_type: 'website' }],
+        ['QR Code Created', { method: 'download_png', qr_type: 'wifi' }],
         ...Array.from({ length: 3 }, () => ['QR Code Created', { method: 'copy_image' }]),
     ]);
 });

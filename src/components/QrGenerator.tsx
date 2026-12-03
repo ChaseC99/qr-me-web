@@ -1,6 +1,9 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import AppDownloadDialog from './AppDownloadDialog';
 import WebsiteQrForm from './qr-forms/WebsiteQrForm';
+import WifiQrForm from './qr-forms/WifiQrForm';
+import { emptyWifi, sampleWifi, wifiQr, wifiSecurity } from '../qr/wifi';
+import type { QrResult } from '../qr/types';
 import { websiteDraftUrl, websiteUrl } from '../qr/website';
 import { downloadQr, qrMatrix, qrPng, qrSvg } from '../qr/render';
 import { DESKTOP_QR_MEDIA } from '../constants';
@@ -11,6 +14,7 @@ import {
 import './QrGenerator.css';
 
 const icons = {
+    wifi: <><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/></>,
     info: <><circle cx="12" cy="12" r="9"/><path d="M10 11h2v6m-2 0h4"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></>,
     edit: <path d="m4 16-1 5 5-1L19 9l-4-4L4 16Zm12-12 4 4 1-1a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0l-1 1Z" fill="currentColor" stroke="none"/>,
     person: <><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></>,
@@ -236,8 +240,9 @@ function AppDownloadCta({ onClick }: { onClick: () => void }) {
 }
 
 const qrTypes = [
-    { id: 'contact', label: 'Contact', icon: 'person' },
-    { id: 'website', label: 'Website', icon: 'link' },
+    { id: 'contact', label: 'Contact', icon: 'person', headline: 'contact', description: 'Easily share your contact with a QR code that adds your details right into their Contacts app.' },
+    { id: 'website', label: 'Website', icon: 'link', headline: 'website', description: 'Share a link with a QR code that opens your website right in their browser.' },
+    { id: 'wifi', label: 'Wi-Fi', icon: 'wifi', headline: 'Wi-Fi', description: 'Share your network with a QR code that makes connecting easy.' },
 ] as const;
 type QrType = typeof qrTypes[number]['id'];
 
@@ -245,8 +250,10 @@ export default function QrGenerator() {
     const [activeType, setActiveType] = useState<QrType>('contact');
     const [website, setWebsite] = useState('');
     const websiteResult = useMemo(() => websiteUrl(website), [website]);
-    const isWebsite = activeType === 'website';
-    const typeLabel = isWebsite ? 'Website' : 'Contact';
+    const [wifi, setWifi] = useState(emptyWifi);
+    const wifiResult = useMemo(() => wifiQr(wifi), [wifi]);
+    const selectedType = qrTypes.find(type => type.id === activeType)!;
+    const typeLabel = selectedType.label;
     const [contact, setContact] = useState(emptyContact);
     const hasDetails = hasContactDetails(contact);
     const [activePreviewField, setActivePreviewField] = useState<string | null>(null);
@@ -270,17 +277,26 @@ export default function QrGenerator() {
     // Keep the sample out of editable state and exports, and restore it whenever
     // every editable value is empty (the included download link doesn't count).
     const previewContact = hasDetails ? contact : sampleContact;
-    const isExample = isWebsite ? !website.trim() : !hasDetails;
-    const previewUrl = isExample ? 'https://example.com/' : websiteResult.url || websiteDraftUrl(website);
-    const payload = isWebsite ? previewUrl : contactVCard(previewContact);
+    const results: Record<QrType, QrResult> = {
+        contact: { payload: contactVCard(previewContact), empty: !hasDetails, error: null },
+        website: { payload: websiteResult.url || websiteDraftUrl(website), empty: !website.trim(), error: websiteResult.error },
+        wifi: wifiResult,
+    };
+    const draft = results[activeType];
+    const isExample = draft.empty;
+    const previewUrl = results.website.empty ? 'https://example.com/' : results.website.payload;
+    const previewWifi = wifiResult.empty ? sampleWifi : wifi;
+    const examples: Record<QrType, string> = {
+        contact: contactVCard(sampleContact), website: 'https://example.com/', wifi: wifiQr(sampleWifi).payload,
+    };
+    const payload = isExample ? examples[activeType] : draft.payload;
     const matrix = useMemo(() => payload ? qrMatrix(payload) : null, [payload]);
     const svg = useMemo(() => matrix ? qrSvg(matrix) : '', [matrix]);
-    const canExport = !!matrix && !isExample && (!isWebsite || !!websiteResult.url);
-    const websiteError = websiteResult.error || (isWebsite && websiteResult.url && !matrix
-        ? 'This URL is too long for one QR code. Try a shorter link.' : null);
-    const previewMessage = isWebsite ? websiteError || 'Enter a website address to preview your QR code.'
-        : 'Too much info for one code — trim the note or a field.';
-    const exportHint = isExample ? `Add ${isWebsite ? 'a website address' : 'your details'} to download your QR code.` : previewMessage;
+    const canExport = !!matrix && !isExample && !draft.error;
+    const capacityError = payload && !matrix ? 'Too much content for one QR code. Try shortening it.' : null;
+    const formError = (type: QrType) => results[type].error || (activeType === type ? capacityError : null);
+    const previewMessage = formError(activeType) || 'Add your details to preview your QR code.';
+    const exportHint = isExample ? 'Add your details to download your QR code.' : previewMessage;
     const selectType = (type: QrType) => {
         setActiveType(type);
         setExportTooltipDismissed(false);
@@ -308,7 +324,7 @@ export default function QrGenerator() {
         clearTimeout(highlightTimer.current);
         setFormHighlighted(true);
         form.current?.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-        form.current?.querySelector<HTMLInputElement>('[role="tabpanel"]:not([hidden]) input')?.focus({ preventScroll: true });
+        form.current?.querySelector<HTMLElement>('[role="tabpanel"]:not([hidden]) :is(input, textarea, select)')?.focus({ preventScroll: true });
         highlightTimer.current = setTimeout(() => setFormHighlighted(false), 1800);
     };
     const flash = (message: string) => {
@@ -358,7 +374,7 @@ export default function QrGenerator() {
 
     const downloadPng = async () => {
         if (!canExport) return;
-        const filename = isWebsite ? 'qrme-website' : qrFileName(contact);
+        const filename = activeType === 'contact' ? qrFileName(contact) : `qrme-${activeType}`;
         try {
             downloadQr(await qrPng(svg), `${filename}.png`);
             document.dispatchEvent(new CustomEvent('qr-code-created', { detail: { method: 'download_png', qr_type: activeType } }));
@@ -384,17 +400,15 @@ export default function QrGenerator() {
         <div className="cq-inner">
             <div className="cq-editor">
                 <header className="cq-intro">
-                    <h1 id="contact-qr-heading">Your {isWebsite ? 'website' : 'contact'},<br /><span className="cq-highlight">one scan away.</span></h1>
-                    <p className="cq-subtitle">
-                        {isWebsite ? 'Share a link with a QR code that opens your website right in their browser.'
-                            : 'Easily share your contact with a QR code that adds your details right into their Contacts app.'}
-                    </p>
+                    <h1 id="contact-qr-heading">Your {selectedType.headline},<br /><span className="cq-highlight">one scan away.</span></h1>
+                    <p className="cq-subtitle">{selectedType.description}</p>
                 </header>
                 <p className="cq-privacy"><Icon name="lock"/>Made in your browser. Your QR code details aren’t uploaded or saved.</p>
                 <div className="cq-tabs" role="tablist" aria-label="QR code type">
                     {qrTypes.map(({ id, label, icon }, index) => <button key={id} type="button" role="tab"
                         id={`${formId}-${id}-tab`} aria-selected={activeType === id} aria-controls={`${formId}-${id}-panel`}
                         tabIndex={activeType === id ? 0 : -1} onClick={() => selectType(id)}
+                        onFocus={event => event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })}
                         onKeyDown={event => {
                             const next = event.key === 'ArrowRight' ? (index + 1) % qrTypes.length
                                 : event.key === 'ArrowLeft' ? (index + qrTypes.length - 1) % qrTypes.length
@@ -406,7 +420,7 @@ export default function QrGenerator() {
                         }}><Icon name={icon} size={17}/>{label}</button>)}
                 </div>
                 <form ref={form} id={formId} className={`cq-form${formHighlighted ? ' cq-form-highlighted' : ''}`} aria-label={`Create your ${activeType} QR code`} autoComplete="off" noValidate onSubmit={event => event.preventDefault()}>
-                    <div role="tabpanel" id={`${formId}-contact-panel`} aria-labelledby={`${formId}-contact-tab`} hidden={isWebsite}>
+                    <div role="tabpanel" id={`${formId}-contact-panel`} aria-labelledby={`${formId}-contact-tab`} hidden={activeType !== 'contact'}>
                         <div className="cq-stack">
                             <div className="cq-columns">
                                 {field('first', 'First name', 'John')}
@@ -470,8 +484,11 @@ export default function QrGenerator() {
                             {!shownSingles.includes('birthday') && <AddField label="Birthday" icon="cake" onClick={() => setShownSingles(current => [...current, 'birthday'])}/>}
                         </div>
                     </div>
-                    <div role="tabpanel" id={`${formId}-website-panel`} aria-labelledby={`${formId}-website-tab`} hidden={!isWebsite}>
-                        <WebsiteQrForm value={website} onChange={setWebsite} error={websiteError}/>
+                    <div role="tabpanel" id={`${formId}-website-panel`} aria-labelledby={`${formId}-website-tab`} hidden={activeType !== 'website'}>
+                        <WebsiteQrForm value={website} onChange={setWebsite} error={formError('website')}/>
+                    </div>
+                    <div role="tabpanel" id={`${formId}-wifi-panel`} aria-labelledby={`${formId}-wifi-tab`} hidden={activeType !== 'wifi'}>
+                        <WifiQrForm value={wifi} onChange={setWifi} error={formError('wifi')}/>
                     </div>
                 </form>
             </div>
@@ -479,9 +496,15 @@ export default function QrGenerator() {
                 <aside className="cq-preview" aria-label={`${typeLabel} QR code and downloads`}>
                     <QrPhone typeLabel={typeLabel} svg={svg} message={previewMessage} example={isExample}
                         onInfo={() => setAppDialogOpen(true)} onEdit={highlightForm} formId={formId}>
-                        {isWebsite ? <div className="cq-contact-details cq-website-details" role="region" aria-label="Website in the phone preview" tabIndex={0}>
+                        {activeType === 'contact' && <ContactDetails contact={previewContact} activeField={hasDetails ? activePreviewField : null}/>}
+                        {activeType === 'website' && <div className="cq-contact-details cq-website-details" role="region" aria-label="Website in the phone preview" tabIndex={0}>
                             <PreviewRow icon="link" value={previewUrl}/>
-                        </div> : <ContactDetails contact={previewContact} activeField={hasDetails ? activePreviewField : null}/>}
+                        </div>}
+                        {activeType === 'wifi' && <div className="cq-contact-details" role="region" aria-label="Wi-Fi in the phone preview" tabIndex={0}>
+                            <PreviewRow icon="wifi" value={previewWifi.ssid}/>
+                            <PreviewRow icon="lock" value={wifiSecurity[previewWifi.security]}/>
+                            {previewWifi.hidden && <PreviewRow icon="wifi" value="Hidden network"/>}
+                        </div>}
                     </QrPhone>
                     <div className="cq-exports" role="group" aria-label="QR code exports"
                         tabIndex={!canExport ? 0 : undefined} aria-describedby={!canExport ? exportTooltipId : undefined}
