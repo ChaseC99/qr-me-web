@@ -158,10 +158,10 @@ const sampleContact: Contact = {
     websites: [{ id: 'sample-website', type: 'Portfolio', value: 'example.com' }],
 };
 
-function PreviewRow({ icon, label, value, field }: { icon: IconName; label?: string; value: string; field?: string }) {
+function PreviewRow({ icon, label, value, field }: { icon?: IconName; label?: string; value: string; field?: string }) {
     if (!value.trim()) return null;
     return <div className="cq-contact-row" data-preview-field={field}>
-        <Icon name={icon} size={15}/>
+        {icon && <Icon name={icon} size={15}/>}
         <div>{label && <span className="cq-contact-label">{label}</span>}<span className="cq-contact-value">{value}</span></div>
     </div>;
 }
@@ -523,10 +523,11 @@ export default function QrGenerator() {
                             </p>
                         </div>}
                         {activeType === 'email' && <div className="cq-contact-details" role="region" aria-label="Email in the phone preview" tabIndex={0}>
-                            {previewEmail.recipients.map(recipient => <PreviewRow key={recipient.id} icon="mail"
-                                label={emailRecipientTypes[recipient.type]} value={recipient.address}/>)}
-                            <PreviewRow icon="note" label="Subject" value={previewEmail.subject}/>
-                            <PreviewRow icon="note" value={previewEmail.body}/>
+                            {Object.entries(emailRecipientTypes).map(([type, label]) => <PreviewRow key={type} label={label}
+                                value={previewEmail.recipients.filter(recipient => recipient.type === type && recipient.address.trim())
+                                    .map(recipient => recipient.address).join('\n')}/>)}
+                            <PreviewRow label="Subject" value={previewEmail.subject}/>
+                            <PreviewRow value={previewEmail.body}/>
                         </div>}
                     </QrPhone>
                     <div className="cq-exports" role="group" aria-label="QR code exports"
