@@ -2,6 +2,9 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'rea
 import AppDownloadDialog from './AppDownloadDialog';
 import DropdownSelect from './DropdownSelect';
 import WebsiteQrForm from './qr-forms/WebsiteQrForm';
+import EventQrForm from './qr-forms/EventQrForm';
+import EventQrDetails from './EventQrDetails';
+import { emptyEvent, sampleEvent, eventQr, type CalendarEvent } from '../qr/event';
 import LocationQrForm from './qr-forms/LocationQrForm';
 import { emptyLocation, sampleLocation, locationQr } from '../qr/location';
 import TextQrForm from './qr-forms/TextQrForm';
@@ -25,6 +28,7 @@ import {
 import './QrGenerator.css';
 
 const icons = {
+    calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></>,
     sms: <path d="M4 4h16v12H9l-5 4V4Z"/>,
     wifi: <><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/></>,
     info: <><circle cx="12" cy="12" r="9"/><path d="M10 11h2v6m-2 0h4"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></>,
@@ -258,6 +262,7 @@ const qrTypes = [
     { id: 'phone', label: 'Phone', icon: 'phone', headline: 'number', description: 'Quickly start a phone call straight from the QR code.' },
     { id: 'text', label: 'Text', icon: 'note', headline: 'text', description: 'Encode text directly into a QR code.' },
     { id: 'location', label: 'Location', icon: 'pin', headline: 'location', description: 'Share a place with a QR code for its map coordinates.' },
+    { id: 'event', label: 'Event', icon: 'calendar', headline: 'event', description: 'Share an event with a QR code that makes adding it to a calendar easy.' },
 ] as const;
 type QrType = typeof qrTypes[number]['id'];
 
@@ -277,6 +282,11 @@ export default function QrGenerator() {
     const textResult = useMemo(() => textQr(text), [text]);
     const [location, setLocation] = useState(emptyLocation);
     const locationResult = useMemo(() => locationQr(location), [location]);
+    // Initialize in the browser so the draft uses the visitor's time and zone,
+    // without a server/client hydration mismatch or a changing UID on each edit.
+    const [calendarEvent, setCalendarEvent] = useState<CalendarEvent | null>(null);
+    useEffect(() => { setCalendarEvent(emptyEvent()); }, []);
+    const eventResult = useMemo(() => calendarEvent ? eventQr(calendarEvent) : { payload: '', empty: true, error: null }, [calendarEvent]);
     const selectedType = qrTypes.find(type => type.id === activeType)!;
     const typeLabel = selectedType.label;
     const [contact, setContact] = useState(emptyContact);
@@ -311,11 +321,15 @@ export default function QrGenerator() {
         phone: phoneResult,
         text: textResult,
         location: locationResult,
+        event: eventResult,
     };
     const draft = results[activeType];
     const isExample = draft.empty;
     const previewUrl = results.website.empty ? 'https://example.com/' : results.website.payload;
     const previewLocation = locationResult.empty ? sampleLocation : location;
+    const previewEvent = useMemo(() => eventResult.empty
+        ? { ...(calendarEvent ?? sampleEvent), title: sampleEvent.title, location: sampleEvent.location } : calendarEvent!, [calendarEvent, eventResult.empty]);
+    const exampleEventPayload = useMemo(() => eventResult.empty ? eventQr(previewEvent).payload : '', [previewEvent, eventResult.empty]);
     const previewText = textResult.empty ? sampleText : text;
     const previewPhone = phoneResult.empty ? samplePhone : phone;
     const previewSms = smsResult.empty ? sampleSms : sms;
@@ -328,6 +342,7 @@ export default function QrGenerator() {
         phone: phoneQr(samplePhone).payload,
         text: sampleText,
         location: locationQr(sampleLocation).payload,
+        event: exampleEventPayload,
     };
     const payload = isExample ? examples[activeType] : draft.payload;
     const matrix = useMemo(() => payload ? qrMatrix(payload) : null, [payload]);
@@ -545,6 +560,9 @@ export default function QrGenerator() {
                     <div role="tabpanel" id={`${formId}-location-panel`} aria-labelledby={`${formId}-location-tab`} hidden={activeType !== 'location'}>
                         <LocationQrForm value={location} onChange={setLocation} error={formError('location')}/>
                     </div>
+                    <div role="tabpanel" id={`${formId}-event-panel`} aria-labelledby={`${formId}-event-tab`} hidden={activeType !== 'event'}>
+                        {calendarEvent && <EventQrForm value={calendarEvent} onChange={setCalendarEvent} error={formError('event')}/>}
+                    </div>
                 </form>
             </div>
             <div className="cq-preview-spotlight">
@@ -588,6 +606,7 @@ export default function QrGenerator() {
                             <PreviewRow icon="pin" label="Latitude" value={previewLocation.latitude}/>
                             <PreviewRow icon="pin" label="Longitude" value={previewLocation.longitude}/>
                         </div>}
+                        {activeType === 'event' && <EventQrDetails event={previewEvent}/>}
                     </QrPhone>
                     <div className="cq-exports" role="group" aria-label="QR code exports"
                         tabIndex={!canExport ? 0 : undefined} aria-describedby={!canExport ? exportTooltipId : undefined}

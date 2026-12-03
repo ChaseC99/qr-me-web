@@ -3,9 +3,9 @@ import './DropdownSelect.css';
 
 type SelectOption<T extends string> = { value: T; label: string };
 
-export default function DropdownSelect<T extends string>({ value, options, onChange, label, icon, className = '' }: {
+export default function DropdownSelect<T extends string>({ value, options, onChange, label, icon, className = '', selectedLabel, disabled = false }: {
     value: T; options: readonly SelectOption<T>[]; onChange: (value: T) => void; label: string;
-    icon?: ReactNode; className?: string;
+    icon?: ReactNode; className?: string; selectedLabel?: string; disabled?: boolean;
 }) {
     const listId = useId();
     const container = useRef<HTMLDivElement>(null);
@@ -23,6 +23,18 @@ export default function DropdownSelect<T extends string>({ value, options, onCha
         document.addEventListener('pointerdown', dismiss);
         return () => document.removeEventListener('pointerdown', dismiss);
     }, [open]);
+
+    useEffect(() => {
+        if (!open) return;
+        const option = document.getElementById(`${listId}-${activeIndex}`);
+        const menu = document.getElementById(listId);
+        if (!option || !menu) return;
+        // Keep keyboard navigation visible within long lists without moving the page.
+        if (option.offsetTop < menu.scrollTop) menu.scrollTop = option.offsetTop;
+        else if (option.offsetTop + option.offsetHeight > menu.scrollTop + menu.clientHeight) {
+            menu.scrollTop = option.offsetTop + option.offsetHeight - menu.clientHeight;
+        }
+    }, [open, activeIndex, listId]);
 
     const show = (index = selectedIndex) => {
         if (!options.length) return;
@@ -80,12 +92,12 @@ export default function DropdownSelect<T extends string>({ value, options, onCha
     return <div ref={container} className={`dropdown-select ${className}`.trim()}
         onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
         <button ref={trigger} type="button" className="dropdown-select-trigger" role="combobox" aria-label={label}
-            disabled={!options.length}
+            disabled={disabled || !options.length}
             aria-haspopup="listbox" aria-expanded={open} aria-controls={listId}
             aria-activedescendant={open ? `${listId}-${activeIndex}` : undefined}
             onClick={() => { if (open) setOpen(false); else show(); }} onKeyDown={onKeyDown}>
             {icon && <span className="dropdown-select-icon" aria-hidden="true">{icon}</span>}
-            <span className="dropdown-select-value">{options.find(option => option.value === value)?.label ?? value}</span>
+            <span className="dropdown-select-value">{selectedLabel ?? options.find(option => option.value === value)?.label ?? value}</span>
             <svg className="dropdown-select-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg>
         </button>
         {open && <div id={listId} className="dropdown-select-menu" role="listbox" aria-label={label}>
