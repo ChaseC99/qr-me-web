@@ -36,7 +36,7 @@
 .cq-editor h1 { font-size: clamp(42px, 4.2vw, 58px); line-height: 1.06; font-weight: 650; letter-spacing: -1.8px; margin: 0 0 20px; }
 .cq-highlight { background: linear-gradient(var(--color-app, #a8edfe), var(--color-app, #a8edfe)) no-repeat 0 90% / 100% .34em; padding-inline: .02em; }
 .cq-subtitle { max-width: none; font-size: 16px; line-height: 1.65; color: #514c44; margin: 0; text-wrap: pretty; }
-.cq-form { background: rgba(255,255,255,.92); border: 1px solid var(--cq-line); border-radius: 20px; padding: 28px; box-shadow: 0 2px 3px rgba(58,49,33,.05); scroll-margin-block: 100px 24px; outline: 3px solid transparent; outline-offset: 4px; transition: outline-color .25s, box-shadow .25s; }
+.cq-form { background: #fff; border: 1px solid var(--cq-line); border-radius: 0 20px 20px 20px; padding: 28px; box-shadow: 0 2px 3px rgba(58,49,33,.05); scroll-margin-block: 100px 24px; outline: 3px solid transparent; outline-offset: 4px; transition: outline-color .25s, box-shadow .25s; }
 .cq-form-highlighted { outline-color: var(--color-app, #a8edfe); box-shadow: 0 0 0 7px var(--cq-wash); }
 .cq-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 24px; }
 .cq-stack { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -44,8 +44,23 @@
 .cq-field { display: flex; align-items: center; gap: 6px; height: 52px; border: 1px solid var(--cq-line); border-radius: 12px; padding: 6px 14px; min-width: 0; background: #fff; }
 .cq-field label { display: flex; flex-direction: column; flex: 1; min-width: 0; cursor: text; }
 .cq-field-label { font-size: 10.5px; font-weight: 600; color: #8a8070; letter-spacing: .2px; line-height: 15px; }
-.cq-field input, .cq-list-row input, .cq-type select { border: 0; outline: 0; padding: 0; margin: 0; background: transparent; color: var(--cq-ink); font-size: 14px; width: 100%; min-width: 0; }
+.cq-field input, .cq-list-row input { border: 0; outline: 0; padding: 0; margin: 0; background: transparent; color: var(--cq-ink); font-size: 14px; width: 100%; min-width: 0; }
 .cq-field input { line-height: 20px; height: 20px; }
+.cq-email-recipient-type { display: flex; align-items: center; flex: 0 0 72px; align-self: stretch; margin-right: 6px; padding-right: 8px; border-right: 1px solid var(--cq-line); }
+.cq-email-recipient-type > .dropdown-select { width: 100%; }
+.cq-email-actions { display: flex; flex: 0 0 auto; gap: 2px; }
+.cq-email-actions button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--cq-cyan-ink); }
+.cq-email-actions button:hover { background: var(--cq-wash); }
+.cq-multiline { height: auto; padding-block: 10px; }
+.cq-multiline textarea { width: 100%; min-height: 100px; resize: vertical; border: 0; outline: 0; background: transparent; color: var(--cq-ink); font: inherit; font-size: 14px; line-height: 1.5; padding: 0; }
+.cq-wifi-credentials { display: flex; align-items: stretch; gap: 10px; }
+.cq-wifi-credentials .cq-field { flex: 1; }
+.cq-wifi-security { display: flex; flex-direction: column; justify-content: center; flex: 0 0 auto; height: 52px; padding: 6px 12px; border: 1px solid var(--cq-line); border-radius: 12px; background: #fff; }
+.cq-wifi-security > .dropdown-select { width: 128px; margin-inline: -6px; }
+.cq-wifi-security .dropdown-select-trigger { min-height: 22px; padding-block: 1px; font-size: 14px; line-height: 20px; }
+.cq-wifi-security:focus-within { border-color: var(--cq-deep); box-shadow: 0 0 0 3px var(--cq-wash); }
+.cq-checkbox { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.cq-checkbox input { accent-color: var(--cq-cyan-ink); }
 .cq-form input::placeholder { color: #a79d8e; opacity: 1; }
 .cq-field:focus-within, .cq-list-row:focus-within { border-color: var(--cq-deep); box-shadow: 0 0 0 3px var(--cq-wash); }
 .cq-remove { border: 0; border-radius: 7px; background: none; color: #8a8070; opacity: 0; pointer-events: none; padding: 2px; display: grid; place-items: center; flex: 0 0 auto; transition: opacity .15s; }
@@ -65,10 +80,10 @@
 .cq-list-row { position: relative; display: flex; align-items: stretch; border: 1px solid var(--cq-line); border-radius: 12px; background: #fff; min-width: 0; height: 52px; }
 .cq-type { position: relative; display: flex; align-items: center; flex: 0 0 128px; width: 128px; gap: 6px; padding: 0 12px; color: var(--cq-deep); }
 .cq-type::after { content: ''; position: absolute; right: 0; top: 12px; bottom: 12px; width: 1px; background: var(--cq-line); }
-.cq-type-select { padding-right: 24px; }
+.cq-type-select { padding-inline: 6px; }
+.cq-type-select > .dropdown-select { width: 100%; }
+.cq-type-select .dropdown-select-trigger { gap: 6px; color: #5a5346; font-size: 12px; font-weight: 600; }
 .cq-type-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #5a5346; font-size: 12px; font-weight: 600; line-height: 1.3; }
-.cq-type select { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; font-size: 14px; }
-.cq-select-chevron { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #9a917f; }
 .cq-list-row input { padding: 0 12px; flex: 1; text-overflow: ellipsis; }
 .cq-list-row input:focus { text-overflow: clip; }
 /* Let idle values fill the row; reserve room only when its actions appear. */
@@ -105,6 +120,16 @@
 .cq-address-heading:focus-within { box-shadow: inset 0 0 0 2px var(--cq-deep); border-radius: 9px 9px 0 0; }
 .cq-address-fields { padding: 10px; }
 .cq-privacy { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; font-size: 11px; line-height: 1.5; color: #746f65; }
+/* Overlap the panel border so the selected tab opens directly into the form. */
+.cq-tabs { position: relative; z-index: 1; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 18px 0 -1px; width: fit-content; max-width: 100%; }
+.cq-tabs::-webkit-scrollbar { display: none; }
+.cq-tabs [role="tab"] { display: flex; align-items: center; justify-content: center; gap: 8px; flex: 0 0 auto; padding: 12px 11px; scroll-margin-block: 100px 20px; border: 1px solid var(--cq-line); border-radius: 12px 12px 0 0; background: #f7f4ee; color: #655f54; font-size: 14px; font-weight: 600; line-height: 20px; }
+.cq-tabs [role="tab"]:not([aria-selected="true"]):hover { color: var(--cq-cyan-ink); background: var(--cq-wash); }
+.cq-tabs [aria-selected="true"] { color: var(--cq-cyan-ink); background: #fff; border-bottom-color: #fff; }
+.cq-tabs [role="tab"]:focus-visible { outline-offset: -5px; }
+.cq-form [role="tabpanel"][hidden] { display: none; }
+.cq-field-invalid, .cq-field-invalid:focus-within { border-color: #aa3333; }
+.cq-field-error { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: #a12d2d; }
 .cq-preview-spotlight { position: sticky; top: 88px; min-width: 0; }
 .cq-preview { display: flex; flex-direction: column; align-items: center; }
 .cq-phone { width: 276px; padding: 6px; border: 2px solid #646767; border-radius: 43px; background: #151718; box-shadow: 0 0 0 1px #242627, inset 0 0 0 2px #343737, 0 18px 35px -16px rgba(22,70,81,.4); }
@@ -126,6 +151,12 @@
 .cq-contact-row > div { min-width: 0; }
 .cq-contact-label { display: block; font-size: 9px; color: #5c6268; }
 .cq-contact-value { display: block; overflow-wrap: anywhere; white-space: pre-wrap; }
+.cq-wifi-card { background: #f0f1f3; border-radius: 8px; overflow: hidden; }
+.cq-wifi-row { position: relative; display: flex; align-items: center; gap: 9px; padding: 9px; font-size: 11px; line-height: 1.4; }
+.cq-wifi-row > .cq-icon { color: #8a9096; }
+.cq-wifi-row > .cq-contact-value { min-width: 0; }
+.cq-wifi-row + .cq-wifi-row::before { content: ''; position: absolute; top: 0; left: 35px; right: 9px; height: 1px; background: #dfe1e4; }
+.cq-wifi-summary { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 8px 0 0; color: #8a9096; font-size: 9px; line-height: 1.4; text-align: center; }
 .cq-phone-home { flex-shrink: 0; height: 4px; width: 86px; border-radius: 4px; background: #17191a; margin: 13px auto 7px; }
 .cq-exports { position: relative; display: flex; gap: 8px; width: 100%; margin-top: 24px; border-radius: 11px; }
 .cq-exports[tabindex="0"] { cursor: help; }

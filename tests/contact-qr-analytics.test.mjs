@@ -42,6 +42,27 @@ test('QR export events ignore missing or unknown methods', () => {
     assert.deepEqual(page.captured, []);
 });
 
+test('QR export events allowlist the type without capturing QR content', () => {
+    const page = analyticsPage();
+    for (const qr_type of ['contact', 'website', 'wifi', 'email', 'sms', 'phone', 'text', 'location']) {
+        page.emit({ method: 'download_png', qr_type, url: 'https://private.example/secret', contact: 'Private', filename: 'private.png', ssid: 'Private network', password: 'secret', recipient: 'private@example.com', subject: 'Private subject', body: 'Private message', phone: 'Private number', message: 'Private text', text: 'Private content', latitude: 'Private latitude', longitude: 'Private longitude' });
+    }
+    for (const qr_type of ['https://private.example', { url: 'private' }, null]) {
+        page.emit({ method: 'copy_image', qr_type });
+    }
+    assert.deepEqual(page.captured, [
+        ['QR Code Created', { method: 'download_png', qr_type: 'contact' }],
+        ['QR Code Created', { method: 'download_png', qr_type: 'website' }],
+        ['QR Code Created', { method: 'download_png', qr_type: 'wifi' }],
+        ['QR Code Created', { method: 'download_png', qr_type: 'email' }],
+        ['QR Code Created', { method: 'download_png', qr_type: 'sms' }],
+        ['QR Code Created', { method: 'download_png', qr_type: 'phone' }],
+        ['QR Code Created', { method: 'download_png', qr_type: 'text' }],
+        ['QR Code Created', { method: 'download_png', qr_type: 'location' }],
+        ...Array.from({ length: 3 }, () => ['QR Code Created', { method: 'copy_image' }]),
+    ]);
+});
+
 test('missing analytics does not interrupt an export', () => {
     const page = analyticsPage();
     delete page.window.posthog;

@@ -25,8 +25,12 @@
         const method = e.detail?.method;
         if (!['download_png', 'download_svg', 'copy_image'].includes(method)) return;
         try {
-            // Only the method is sent; contact details never belong in analytics.
-            window.posthog?.capture('QR Code Created', { method });
+            // Allowlist the type too
+            // QR code details never belong in analytics.
+            const type = e.detail?.qr_type;
+            const properties = { method };
+            if (['contact', 'website', 'wifi', 'email', 'sms', 'phone', 'text', 'location'].includes(type)) properties.qr_type = type;
+            window.posthog?.capture('QR Code Created', properties);
         } catch {
             // Analytics must not interrupt an export.
         }
