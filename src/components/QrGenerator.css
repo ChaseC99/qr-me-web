@@ -121,8 +121,9 @@
 .cq-address-fields { padding: 10px; }
 .cq-privacy { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; font-size: 11px; line-height: 1.5; color: #746f65; }
 /* Overlap the panel border so the selected tab opens directly into the form. */
-.cq-tabs { position: relative; z-index: 1; display: flex; gap: 6px; overflow-x: auto; margin: 18px 0 -1px; width: fit-content; max-width: 100%; }
-.cq-tabs [role="tab"] { display: flex; align-items: center; justify-content: center; gap: 8px; flex: 0 0 auto; padding: 12px 18px; border: 1px solid var(--cq-line); border-radius: 12px 12px 0 0; background: #f7f4ee; color: #655f54; font-size: 14px; font-weight: 600; line-height: 20px; }
+.cq-tabs { position: relative; z-index: 1; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 18px 0 -1px; width: fit-content; max-width: 100%; }
+.cq-tabs::-webkit-scrollbar { display: none; }
+.cq-tabs [role="tab"] { display: flex; align-items: center; justify-content: center; gap: 8px; flex: 0 0 auto; padding: 12px 11px; scroll-margin-block: 100px 20px; border: 1px solid var(--cq-line); border-radius: 12px 12px 0 0; background: #f7f4ee; color: #655f54; font-size: 14px; font-weight: 600; line-height: 20px; }
 .cq-tabs [role="tab"]:not([aria-selected="true"]):hover { color: var(--cq-cyan-ink); background: var(--cq-wash); }
 .cq-tabs [aria-selected="true"] { color: var(--cq-cyan-ink); background: #fff; border-bottom-color: #fff; }
 .cq-tabs [role="tab"]:focus-visible { outline-offset: -5px; }
