@@ -29,7 +29,7 @@
             // QR code details never belong in analytics.
             const type = e.detail?.qr_type;
             const properties = { method };
-            if (['contact', 'website', 'wifi'].includes(type)) properties.qr_type = type;
+            if (['contact', 'website', 'wifi', 'email'].includes(type)) properties.qr_type = type;
             window.posthog?.capture('QR Code Created', properties);
         } catch {
             // Analytics must not interrupt an export.

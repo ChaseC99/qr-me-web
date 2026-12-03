@@ -44,14 +44,20 @@
 .cq-field { display: flex; align-items: center; gap: 6px; height: 52px; border: 1px solid var(--cq-line); border-radius: 12px; padding: 6px 14px; min-width: 0; background: #fff; }
 .cq-field label { display: flex; flex-direction: column; flex: 1; min-width: 0; cursor: text; }
 .cq-field-label { font-size: 10.5px; font-weight: 600; color: #8a8070; letter-spacing: .2px; line-height: 15px; }
-.cq-field input, .cq-list-row input, .cq-type select { border: 0; outline: 0; padding: 0; margin: 0; background: transparent; color: var(--cq-ink); font-size: 14px; width: 100%; min-width: 0; }
+.cq-field input, .cq-list-row input { border: 0; outline: 0; padding: 0; margin: 0; background: transparent; color: var(--cq-ink); font-size: 14px; width: 100%; min-width: 0; }
 .cq-field input { line-height: 20px; height: 20px; }
+.cq-email-recipient-type { display: flex; align-items: center; flex: 0 0 72px; align-self: stretch; margin-right: 6px; padding-right: 8px; border-right: 1px solid var(--cq-line); }
+.cq-email-recipient-type > .dropdown-select { width: 100%; }
+.cq-email-actions { display: flex; flex: 0 0 auto; gap: 2px; }
+.cq-email-actions button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--cq-cyan-ink); }
+.cq-email-actions button:hover { background: var(--cq-wash); }
 .cq-multiline { height: auto; padding-block: 10px; }
 .cq-multiline textarea { width: 100%; min-height: 100px; resize: vertical; border: 0; outline: 0; background: transparent; color: var(--cq-ink); font: inherit; font-size: 14px; line-height: 1.5; padding: 0; }
 .cq-wifi-credentials { display: flex; align-items: stretch; gap: 10px; }
 .cq-wifi-credentials .cq-field { flex: 1; }
 .cq-wifi-security { display: flex; flex-direction: column; justify-content: center; flex: 0 0 auto; height: 52px; padding: 6px 12px; border: 1px solid var(--cq-line); border-radius: 12px; background: #fff; }
-.cq-wifi-security select { height: 20px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--cq-ink); font-size: 14px; cursor: pointer; }
+.cq-wifi-security > .dropdown-select { width: 128px; margin-inline: -6px; }
+.cq-wifi-security .dropdown-select-trigger { min-height: 22px; padding-block: 1px; font-size: 14px; line-height: 20px; }
 .cq-wifi-security:focus-within { border-color: var(--cq-deep); box-shadow: 0 0 0 3px var(--cq-wash); }
 .cq-checkbox { display: flex; align-items: center; gap: 8px; font-size: 14px; }
 .cq-checkbox input { accent-color: var(--cq-cyan-ink); }
@@ -74,10 +80,10 @@
 .cq-list-row { position: relative; display: flex; align-items: stretch; border: 1px solid var(--cq-line); border-radius: 12px; background: #fff; min-width: 0; height: 52px; }
 .cq-type { position: relative; display: flex; align-items: center; flex: 0 0 128px; width: 128px; gap: 6px; padding: 0 12px; color: var(--cq-deep); }
 .cq-type::after { content: ''; position: absolute; right: 0; top: 12px; bottom: 12px; width: 1px; background: var(--cq-line); }
-.cq-type-select { padding-right: 24px; }
+.cq-type-select { padding-inline: 6px; }
+.cq-type-select > .dropdown-select { width: 100%; }
+.cq-type-select .dropdown-select-trigger { gap: 6px; color: #5a5346; font-size: 12px; font-weight: 600; }
 .cq-type-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #5a5346; font-size: 12px; font-weight: 600; line-height: 1.3; }
-.cq-type select { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; font-size: 14px; }
-.cq-select-chevron { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #9a917f; }
 .cq-list-row input { padding: 0 12px; flex: 1; text-overflow: ellipsis; }
 .cq-list-row input:focus { text-overflow: clip; }
 /* Let idle values fill the row; reserve room only when its actions appear. */
