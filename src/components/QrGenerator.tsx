@@ -1,11 +1,14 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import AppDownloadDialog from './AppDownloadDialog';
+import WebsiteQrForm from './qr-forms/WebsiteQrForm';
+import { websiteDraftUrl, websiteUrl } from '../qr/website';
+import { downloadQr, qrMatrix, qrPng, qrSvg } from '../qr/render';
 import { DESKTOP_QR_MEDIA } from '../constants';
 import {
-    contactTypes, contactVCard, downloadQr, emptyContact, emptyPostalAddress, hasContactDetails, qrFileName, qrMatrix, qrMeWebsite, qrPng, qrSvg,
+    contactTypes, contactVCard, emptyContact, emptyPostalAddress, hasContactDetails, qrFileName, qrMeWebsite,
     type AddressEntry, type Contact, type ContactEntry, type ContactField, type ListKey, type PostalAddress, type TextListKey,
-} from '../contact-qr';
-import './ContactQrGenerator.css';
+} from '../qr/contact';
+import './QrGenerator.css';
 
 const icons = {
     info: <><circle cx="12" cy="12" r="9"/><path d="M10 11h2v6m-2 0h4"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></>,
@@ -158,9 +161,7 @@ function PreviewRow({ icon, label, value, field }: { icon: IconName; label?: str
     </div>;
 }
 
-function ContactPhone({ contact, svg, activeField, onInfo, onEdit, formId }: {
-    contact: Contact; svg: string; activeField: string | null; onInfo: () => void; onEdit: () => void; formId: string;
-}) {
+function ContactDetails({ contact, activeField }: { contact: Contact; activeField: string | null }) {
     const details = useRef<HTMLDivElement>(null);
     const fullName = [contact.prefix, contact.first, contact.middle, contact.last, contact.suffix].filter(Boolean).join(' ');
     const pronunciation = [contact.phFirst, contact.phMiddle, contact.phLast].filter(Boolean).join(' ');
@@ -182,6 +183,25 @@ function ContactPhone({ contact, svg, activeField, onInfo, onEdit, formId }: {
         else if (item.bottom > bounds.bottom) container.scrollTop += item.bottom - bounds.bottom + 8;
     }, [contact, activeField]);
 
+    return <div className="cq-contact-details" ref={details} role="region" aria-label="Contact details in the phone preview" tabIndex={0}>
+        <PreviewRow icon="person" field="name" value={fullName}/>
+        <PreviewRow icon="person" field="pronunciation" label="Pronunciation" value={pronunciation}/>
+        <PreviewRow icon="person" field="nickname" label="Nickname" value={contact.nickname}/>
+        <PreviewRow icon="person" field="maiden" label="Maiden name" value={contact.maiden}/>
+        <PreviewRow icon="briefcase" field="organization" value={[contact.title, contact.company, contact.department].filter(Boolean).join('\n')}/>
+        {listKeys.map(key => contact[key].map(entry => <PreviewRow key={entry.id} field={entry.id} icon={listMeta[key].icon} label={entry.type} value={entry.value}/>))}
+        <PreviewRow icon="link" label={qrMeWebsite.label} value={qrMeWebsite.url.replace('https://', '')}/>
+        {contact.addresses.map(entry => <PreviewRow key={entry.id} field={entry.id} icon="pin" label={`${entry.type} address`}
+            value={[entry.value.street, [entry.value.city, entry.value.state, entry.value.postalCode].filter(Boolean).join(', '), entry.value.country].filter(Boolean).join('\n')}/>)}
+        <PreviewRow icon="cake" field="birthday" label="Birthday" value={contact.birthday}/>
+        <PreviewRow icon="note" field="note" label="Note" value={contact.note}/>
+    </div>;
+}
+
+function QrPhone({ typeLabel, svg, message, example, onInfo, onEdit, formId, children }: {
+    typeLabel: string; svg: string; message: string; example: boolean; onInfo: () => void;
+    onEdit: () => void; formId: string; children: ReactNode;
+}) {
     return <div className="cq-phone">
         <div className="cq-phone-screen">
             <div className="cq-phone-header">
@@ -196,25 +216,13 @@ function ContactPhone({ contact, svg, activeField, onInfo, onEdit, formId }: {
                 </div>
                 <div className="cq-phone-nav">
                     <button type="button" className="cq-phone-control" aria-label="About the QR Me app" aria-haspopup="dialog" title="About QR Me" onClick={onInfo}><Icon name="info" size={18}/></button>
-                    <strong>QR Me - Contact</strong>
-                    <button type="button" className="cq-phone-control" aria-label="Edit contact" aria-controls={formId} title="Edit contact" onClick={onEdit}><Icon name="edit" size={18}/></button>
+                    <strong>QR Me</strong>
+                    <button type="button" className="cq-phone-control" aria-label={`Edit ${typeLabel.toLowerCase()}`} aria-controls={formId} title={`Edit ${typeLabel.toLowerCase()}`} onClick={onEdit}><Icon name="edit" size={18}/></button>
                 </div>
             </div>
-            {svg ? <div className="cq-code" role="img" aria-label="Your contact QR code" dangerouslySetInnerHTML={{ __html: svg }}/>
-                : <div className="cq-code cq-error" role="status">Too much info for one code — trim the note or a field.</div>}
-            <div className="cq-contact-details" ref={details} role="region" aria-label="Contact details in the phone preview" tabIndex={0}>
-                <PreviewRow icon="person" field="name" value={fullName}/>
-                <PreviewRow icon="person" field="pronunciation" label="Pronunciation" value={pronunciation}/>
-                <PreviewRow icon="person" field="nickname" label="Nickname" value={contact.nickname}/>
-                <PreviewRow icon="person" field="maiden" label="Maiden name" value={contact.maiden}/>
-                <PreviewRow icon="briefcase" field="organization" value={[contact.title, contact.company, contact.department].filter(Boolean).join('\n')}/>
-                {listKeys.map(key => contact[key].map(entry => <PreviewRow key={entry.id} field={entry.id} icon={listMeta[key].icon} label={entry.type} value={entry.value}/>))}
-                <PreviewRow icon="link" label={qrMeWebsite.label} value={qrMeWebsite.url.replace('https://', '')}/>
-                {contact.addresses.map(entry => <PreviewRow key={entry.id} field={entry.id} icon="pin" label={`${entry.type} address`}
-                    value={[entry.value.street, [entry.value.city, entry.value.state, entry.value.postalCode].filter(Boolean).join(', '), entry.value.country].filter(Boolean).join('\n')}/>)}
-                <PreviewRow icon="cake" field="birthday" label="Birthday" value={contact.birthday}/>
-                <PreviewRow icon="note" field="note" label="Note" value={contact.note}/>
-            </div>
+            {svg ? <div className="cq-code" role="img" aria-label={`${example ? 'Example' : 'Your'} ${typeLabel.toLowerCase()} QR code`} dangerouslySetInnerHTML={{ __html: svg }}/>
+                : <div className="cq-code cq-error" role="status">{message}</div>}
+            {children}
         </div>
     </div>;
 }
@@ -227,7 +235,18 @@ function AppDownloadCta({ onClick }: { onClick: () => void }) {
     </button>;
 }
 
-export default function ContactQrGenerator() {
+const qrTypes = [
+    { id: 'contact', label: 'Contact', icon: 'person' },
+    { id: 'website', label: 'Website', icon: 'link' },
+] as const;
+type QrType = typeof qrTypes[number]['id'];
+
+export default function QrGenerator() {
+    const [activeType, setActiveType] = useState<QrType>('contact');
+    const [website, setWebsite] = useState('');
+    const websiteResult = useMemo(() => websiteUrl(website), [website]);
+    const isWebsite = activeType === 'website';
+    const typeLabel = isWebsite ? 'Website' : 'Contact';
     const [contact, setContact] = useState(emptyContact);
     const hasDetails = hasContactDetails(contact);
     const [activePreviewField, setActivePreviewField] = useState<string | null>(null);
@@ -251,9 +270,23 @@ export default function ContactQrGenerator() {
     // Keep the sample out of editable state and exports, and restore it whenever
     // every editable value is empty (the included download link doesn't count).
     const previewContact = hasDetails ? contact : sampleContact;
-    const payload = contactVCard(previewContact);
-    const matrix = useMemo(() => qrMatrix(payload), [payload]);
+    const isExample = isWebsite ? !website.trim() : !hasDetails;
+    const previewUrl = isExample ? 'https://example.com/' : websiteResult.url || websiteDraftUrl(website);
+    const payload = isWebsite ? previewUrl : contactVCard(previewContact);
+    const matrix = useMemo(() => payload ? qrMatrix(payload) : null, [payload]);
     const svg = useMemo(() => matrix ? qrSvg(matrix) : '', [matrix]);
+    const canExport = !!matrix && !isExample && (!isWebsite || !!websiteResult.url);
+    const websiteError = websiteResult.error || (isWebsite && websiteResult.url && !matrix
+        ? 'This URL is too long for one QR code. Try a shorter link.' : null);
+    const previewMessage = isWebsite ? websiteError || 'Enter a website address to preview your QR code.'
+        : 'Too much info for one code — trim the note or a field.';
+    const exportHint = isExample ? `Add ${isWebsite ? 'a website address' : 'your details'} to download your QR code.` : previewMessage;
+    const selectType = (type: QrType) => {
+        setActiveType(type);
+        setExportTooltipDismissed(false);
+        setDownloadPromptVisible(false);
+        setToast(null);
+    };
 
     useEffect(() => () => {
         clearTimeout(toastTimer.current);
@@ -275,7 +308,7 @@ export default function ContactQrGenerator() {
         clearTimeout(highlightTimer.current);
         setFormHighlighted(true);
         form.current?.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-        form.current?.querySelector('input')?.focus({ preventScroll: true });
+        form.current?.querySelector<HTMLInputElement>('[role="tabpanel"]:not([hidden]) input')?.focus({ preventScroll: true });
         highlightTimer.current = setTimeout(() => setFormHighlighted(false), 1800);
     };
     const flash = (message: string) => {
@@ -324,11 +357,11 @@ export default function ContactQrGenerator() {
         (contact.phFirst || contact.phMiddle || contact.phLast) && 'pronunciation'].filter(Boolean).join(' · ');
 
     const downloadPng = async () => {
-        if (!matrix || !hasDetails) return;
-        const filename = qrFileName(contact);
+        if (!canExport) return;
+        const filename = isWebsite ? 'qrme-website' : qrFileName(contact);
         try {
             downloadQr(await qrPng(svg), `${filename}.png`);
-            document.dispatchEvent(new CustomEvent('qr-code-created', { detail: { method: 'download_png' } }));
+            document.dispatchEvent(new CustomEvent('qr-code-created', { detail: { method: 'download_png', qr_type: activeType } }));
             if (!downloadPromptShown.current) {
                 downloadPromptShown.current = true;
                 clearTimeout(toastTimer.current);
@@ -338,11 +371,11 @@ export default function ContactQrGenerator() {
         } catch { flash('Couldn’t render PNG'); }
     };
     const copyImage = async () => {
-        if (!matrix || !hasDetails) return;
+        if (!canExport) return;
         try {
             // Pass the promise immediately so Safari retains the click's user activation.
             await navigator.clipboard.write([new ClipboardItem({ 'image/png': qrPng(svg) })]);
-            document.dispatchEvent(new CustomEvent('qr-code-created', { detail: { method: 'copy_image' } }));
+            document.dispatchEvent(new CustomEvent('qr-code-created', { detail: { method: 'copy_image', qr_type: activeType } }));
             flash('Copied to clipboard');
         } catch { flash('Clipboard blocked — try Download'); }
     };
@@ -351,89 +384,113 @@ export default function ContactQrGenerator() {
         <div className="cq-inner">
             <div className="cq-editor">
                 <header className="cq-intro">
-                    <h1 id="contact-qr-heading">Your contact,<br /><span className="cq-highlight">one scan away.</span></h1>
+                    <h1 id="contact-qr-heading">Your {isWebsite ? 'website' : 'contact'},<br /><span className="cq-highlight">one scan away.</span></h1>
                     <p className="cq-subtitle">
-                        Easily share your contact with a QR code that adds your details right into their Contacts app.
+                        {isWebsite ? 'Share a link with a QR code that opens your website right in their browser.'
+                            : 'Easily share your contact with a QR code that adds your details right into their Contacts app.'}
                     </p>
                 </header>
-                <p className="cq-privacy"><Icon name="lock"/>Made in your browser. No contact information is saved.</p>
-                <form ref={form} id={formId} className={`cq-form${formHighlighted ? ' cq-form-highlighted' : ''}`} aria-label="Create your contact QR code" autoComplete="off" onSubmit={event => event.preventDefault()}>
-                    <div className="cq-stack">
-                        <div className="cq-columns">
-                            {field('first', 'First name', 'John')}
-                            <div className="cq-name-row">
-                                {field('last', 'Last name', 'Appleseed')}
-                                <button type="button" className="cq-name-toggle" title="More name fields" aria-label="More name fields"
-                                    aria-expanded={nameDetailsOpen} aria-controls={detailsId} onClick={() => setNameDetailsOpen(open => !open)}>
-                                    <Icon name="chevron" size={16}/>
-                                </button>
+                <p className="cq-privacy"><Icon name="lock"/>Made in your browser. Your QR code details aren’t uploaded or saved.</p>
+                <div className="cq-tabs" role="tablist" aria-label="QR code type">
+                    {qrTypes.map(({ id, label, icon }, index) => <button key={id} type="button" role="tab"
+                        id={`${formId}-${id}-tab`} aria-selected={activeType === id} aria-controls={`${formId}-${id}-panel`}
+                        tabIndex={activeType === id ? 0 : -1} onClick={() => selectType(id)}
+                        onKeyDown={event => {
+                            const next = event.key === 'ArrowRight' ? (index + 1) % qrTypes.length
+                                : event.key === 'ArrowLeft' ? (index + qrTypes.length - 1) % qrTypes.length
+                                : event.key === 'Home' ? 0 : event.key === 'End' ? qrTypes.length - 1 : null;
+                            if (next === null) return;
+                            event.preventDefault();
+                            selectType(qrTypes[next].id);
+                            document.getElementById(`${formId}-${qrTypes[next].id}-tab`)?.focus();
+                        }}><Icon name={icon} size={17}/>{label}</button>)}
+                </div>
+                <form ref={form} id={formId} className={`cq-form${formHighlighted ? ' cq-form-highlighted' : ''}`} aria-label={`Create your ${activeType} QR code`} autoComplete="off" noValidate onSubmit={event => event.preventDefault()}>
+                    <div role="tabpanel" id={`${formId}-contact-panel`} aria-labelledby={`${formId}-contact-tab`} hidden={isWebsite}>
+                        <div className="cq-stack">
+                            <div className="cq-columns">
+                                {field('first', 'First name', 'John')}
+                                <div className="cq-name-row">
+                                    {field('last', 'Last name', 'Appleseed')}
+                                    <button type="button" className="cq-name-toggle" title="More name fields" aria-label="More name fields"
+                                        aria-expanded={nameDetailsOpen} aria-controls={detailsId} onClick={() => setNameDetailsOpen(open => !open)}>
+                                        <Icon name="chevron" size={16}/>
+                                    </button>
+                                </div>
+                            </div>
+                            <div id={detailsId} className="cq-name-details" hidden={!nameDetailsOpen}>
+                                <div className="cq-pair">{field('prefix', 'Prefix', 'Dr., Ms.')}{field('suffix', 'Suffix', 'Jr., PhD')}</div>
+                                <div className="cq-pair">{field('middle', 'Middle name')}{field('nickname', 'Nickname')}</div>
+                                {field('maiden', 'Maiden name')}
+                                <div className="cq-pronunciation">Pronunciation <span>— how to say your name</span></div>
+                                <div className="cq-phonetics">
+                                    {field('phFirst', 'First', undefined, 'Phonetic first name')}
+                                    {field('phMiddle', 'Middle', undefined, 'Phonetic middle name')}
+                                    {field('phLast', 'Last', undefined, 'Phonetic last name')}
+                                </div>
+                            </div>
+                            {!nameDetailsOpen && nameSummary && <button type="button" className="cq-name-summary" onClick={() => setNameDetailsOpen(true)}>Also: {nameSummary}</button>}
+                            <div className="cq-columns">
+                                {field('company', 'Company', 'Where you work')}
+                                {field('title', 'Job title', 'What you do')}
+                            </div>
+                            {shownSingles.includes('department') && <Field label="Department" value={contact.department}
+                                onChange={value => setField('department', value)} autoFocus onRemove={() => removeSingle('department')}/>}
+                            <div className="cq-columns cq-contact-columns">
+                                <div className="cq-stack">
+                                    {listRows('phones')}
+                                    {listRows('emails')}
+                                    {singles.filter(({ key }) => key !== 'department' && shownSingles.includes(key)).map(({ key, label }) =>
+                                        <Field key={key} label={label} value={contact[key]} onChange={value => setField(key, value)} autoFocus
+                                            type={key === 'birthday' ? 'date' : 'text'} placeholder={key === 'note' ? 'Anything else people should know' : undefined}
+                                            onRemove={() => removeSingle(key)}/>
+                                    )}
+                                </div>
+                                <div className="cq-stack">
+                                    {listRows('websites')}
+                                    <LockedWebsite onOpenApp={() => setAppDialogOpen(true)}/>
+                                    {contact.addresses.map((entry, index) => <AddressRow key={entry.id} entry={entry} index={index} autoFocus={entry.id === newEntry.current}
+                                        onChange={patch => {
+                                            setActivePreviewField(entry.id);
+                                            setContact(current => ({ ...current, addresses: current.addresses.map(row => row.id === entry.id ? { ...row, ...patch } : row) }));
+                                        }}
+                                        onRemove={() => setContact(current => ({ ...current, addresses: current.addresses.filter(row => row.id !== entry.id) }))}
+                                        onAdd={index === contact.addresses.length - 1 ? addAddress : undefined}/>
+                                    )}
+                                </div>
                             </div>
                         </div>
-                        <div id={detailsId} className="cq-name-details" hidden={!nameDetailsOpen}>
-                            <div className="cq-pair">{field('prefix', 'Prefix', 'Dr., Ms.')}{field('suffix', 'Suffix', 'Jr., PhD')}</div>
-                            <div className="cq-pair">{field('middle', 'Middle name')}{field('nickname', 'Nickname')}</div>
-                            {field('maiden', 'Maiden name')}
-                            <div className="cq-pronunciation">Pronunciation <span>— how to say your name</span></div>
-                            <div className="cq-phonetics">
-                                {field('phFirst', 'First', undefined, 'Phonetic first name')}
-                                {field('phMiddle', 'Middle', undefined, 'Phonetic middle name')}
-                                {field('phLast', 'Last', undefined, 'Phonetic last name')}
-                            </div>
-                        </div>
-                        {!nameDetailsOpen && nameSummary && <button type="button" className="cq-name-summary" onClick={() => setNameDetailsOpen(true)}>Also: {nameSummary}</button>}
-                        <div className="cq-columns">
-                            {field('company', 'Company', 'Where you work')}
-                            {field('title', 'Job title', 'What you do')}
-                        </div>
-                        {shownSingles.includes('department') && <Field label="Department" value={contact.department}
-                            onChange={value => setField('department', value)} autoFocus onRemove={() => removeSingle('department')}/>}
-                        <div className="cq-columns cq-contact-columns">
-                            <div className="cq-stack">
-                                {listRows('phones')}
-                                {listRows('emails')}
-                                {singles.filter(({ key }) => key !== 'department' && shownSingles.includes(key)).map(({ key, label }) =>
-                                    <Field key={key} label={label} value={contact[key]} onChange={value => setField(key, value)} autoFocus
-                                        type={key === 'birthday' ? 'date' : 'text'} placeholder={key === 'note' ? 'Anything else people should know' : undefined}
-                                        onRemove={() => removeSingle(key)}/>
-                                )}
-                            </div>
-                            <div className="cq-stack">
-                                {listRows('websites')}
-                                <LockedWebsite onOpenApp={() => setAppDialogOpen(true)}/>
-                                {contact.addresses.map((entry, index) => <AddressRow key={entry.id} entry={entry} index={index} autoFocus={entry.id === newEntry.current}
-                                    onChange={patch => {
-                                        setActivePreviewField(entry.id);
-                                        setContact(current => ({ ...current, addresses: current.addresses.map(row => row.id === entry.id ? { ...row, ...patch } : row) }));
-                                    }}
-                                    onRemove={() => setContact(current => ({ ...current, addresses: current.addresses.filter(row => row.id !== entry.id) }))}
-                                    onAdd={index === contact.addresses.length - 1 ? addAddress : undefined}/>
-                                )}
-                            </div>
+                        <div className="cq-add-fields" role="group" aria-label="Add contact fields">
+                            <h2 className="cq-add-fields-label">Add more</h2>
+                            {listKeys.filter(key => !contact[key].length).map(key => <AddField key={key} label={listMeta[key].label} icon={listMeta[key].icon} onClick={() => addRow(key)}/>)}
+                            {singles.filter(({ key }) => key !== 'birthday' && !shownSingles.includes(key)).map(({ key, label, icon }) =>
+                                <AddField key={key} label={label} icon={icon} onClick={() => setShownSingles(current => [...current, key])}/>
+                            )}
+                            {!contact.addresses.length && <AddField label="Address" icon="pin" onClick={addAddress}/>}
+                            {!shownSingles.includes('birthday') && <AddField label="Birthday" icon="cake" onClick={() => setShownSingles(current => [...current, 'birthday'])}/>}
                         </div>
                     </div>
-                    <div className="cq-add-fields" role="group" aria-label="Add contact fields">
-                        <h2 className="cq-add-fields-label">Add more</h2>
-                        {listKeys.filter(key => !contact[key].length).map(key => <AddField key={key} label={listMeta[key].label} icon={listMeta[key].icon} onClick={() => addRow(key)}/>)}
-                        {singles.filter(({ key }) => key !== 'birthday' && !shownSingles.includes(key)).map(({ key, label, icon }) =>
-                            <AddField key={key} label={label} icon={icon} onClick={() => setShownSingles(current => [...current, key])}/>
-                        )}
-                        {!contact.addresses.length && <AddField label="Address" icon="pin" onClick={addAddress}/>}
-                        {!shownSingles.includes('birthday') && <AddField label="Birthday" icon="cake" onClick={() => setShownSingles(current => [...current, 'birthday'])}/>}
+                    <div role="tabpanel" id={`${formId}-website-panel`} aria-labelledby={`${formId}-website-tab`} hidden={!isWebsite}>
+                        <WebsiteQrForm value={website} onChange={setWebsite} error={websiteError}/>
                     </div>
                 </form>
             </div>
             <div className="cq-preview-spotlight">
-                <aside className="cq-preview" aria-label="Contact QR code and downloads">
-                    <ContactPhone contact={previewContact} svg={svg} activeField={hasDetails ? activePreviewField : null}
-                        onInfo={() => setAppDialogOpen(true)} onEdit={highlightForm} formId={formId}/>
+                <aside className="cq-preview" aria-label={`${typeLabel} QR code and downloads`}>
+                    <QrPhone typeLabel={typeLabel} svg={svg} message={previewMessage} example={isExample}
+                        onInfo={() => setAppDialogOpen(true)} onEdit={highlightForm} formId={formId}>
+                        {isWebsite ? <div className="cq-contact-details cq-website-details" role="region" aria-label="Website in the phone preview" tabIndex={0}>
+                            <PreviewRow icon="link" value={previewUrl}/>
+                        </div> : <ContactDetails contact={previewContact} activeField={hasDetails ? activePreviewField : null}/>}
+                    </QrPhone>
                     <div className="cq-exports" role="group" aria-label="QR code exports"
-                        tabIndex={!hasDetails ? 0 : undefined} aria-describedby={!hasDetails ? exportTooltipId : undefined}
+                        tabIndex={!canExport ? 0 : undefined} aria-describedby={!canExport ? exportTooltipId : undefined}
                         data-tooltip-dismissed={exportTooltipDismissed}
                         onMouseEnter={() => setExportTooltipDismissed(false)} onFocus={() => setExportTooltipDismissed(false)}
                         onKeyDown={event => { if (event.key === 'Escape') setExportTooltipDismissed(true); }}>
-                        <button type="button" className="cq-export cq-primary" disabled={!matrix || !hasDetails} onClick={downloadPng}><Icon name="download" size={18}/>Download QR code</button>
-                        <button type="button" className="cq-export cq-secondary" disabled={!matrix || !hasDetails} onClick={copyImage}><Icon name="copy" size={16}/>Copy</button>
-                        {!hasDetails && <span id={exportTooltipId} className="cq-export-tooltip" role="tooltip">Add your details to download your QR code.</span>}
+                        <button type="button" className="cq-export cq-primary" disabled={!canExport} onClick={downloadPng}><Icon name="download" size={18}/>Download QR code</button>
+                        <button type="button" className="cq-export cq-secondary" disabled={!canExport} onClick={copyImage}><Icon name="copy" size={16}/>Copy</button>
+                        {!canExport && <span id={exportTooltipId} className="cq-export-tooltip" role="tooltip">{exportHint}</span>}
                     </div>
                 </aside>
                 <div className="cq-app-card-slot" ref={appCard}><AppDownloadCta onClick={() => setAppDialogOpen(true)}/></div>
