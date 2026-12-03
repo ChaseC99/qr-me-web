@@ -1,6 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import AppDownloadDialog from './AppDownloadDialog';
 import WebsiteQrForm from './qr-forms/WebsiteQrForm';
+import EmailQrForm from './qr-forms/EmailQrForm';
+import { emptyEmail, sampleEmail, emailQr } from '../qr/email';
 import WifiQrForm from './qr-forms/WifiQrForm';
 import { emptyWifi, sampleWifi, wifiQr, wifiSecurity } from '../qr/wifi';
 import type { QrResult } from '../qr/types';
@@ -245,6 +247,7 @@ const qrTypes = [
     { id: 'contact', label: 'Contact', icon: 'person', headline: 'contact', description: 'Easily share your contact with a QR code that adds your details right into their Contacts app.' },
     { id: 'website', label: 'Website', icon: 'link', headline: 'website', description: 'Share a link with a QR code that opens your website right in their browser.' },
     { id: 'wifi', label: 'Wi-Fi', icon: 'wifi', headline: 'Wi-Fi', description: 'Connect to the Wi-Fi network by simply scanning the QR code' },
+    { id: 'email', label: 'Email', icon: 'mail', headline: 'email', description: 'Make it easy to reach you with a ready-to-compose email.' },
 ] as const;
 type QrType = typeof qrTypes[number]['id'];
 
@@ -254,6 +257,8 @@ export default function QrGenerator() {
     const websiteResult = useMemo(() => websiteUrl(website), [website]);
     const [wifi, setWifi] = useState(emptyWifi);
     const wifiResult = useMemo(() => wifiQr(wifi), [wifi]);
+    const [email, setEmail] = useState(emptyEmail);
+    const emailResult = useMemo(() => emailQr(email), [email]);
     const selectedType = qrTypes.find(type => type.id === activeType)!;
     const typeLabel = selectedType.label;
     const [contact, setContact] = useState(emptyContact);
@@ -283,13 +288,16 @@ export default function QrGenerator() {
         contact: { payload: contactVCard(previewContact), empty: !hasDetails, error: null },
         website: { payload: websiteResult.url || websiteDraftUrl(website), empty: !website.trim(), error: websiteResult.error },
         wifi: wifiResult,
+        email: emailResult,
     };
     const draft = results[activeType];
     const isExample = draft.empty;
     const previewUrl = results.website.empty ? 'https://example.com/' : results.website.payload;
+    const previewEmail = emailResult.empty ? sampleEmail : email;
     const previewWifi = wifiResult.empty ? sampleWifi : wifi;
     const examples: Record<QrType, string> = {
         contact: contactVCard(sampleContact), website: 'https://example.com/', wifi: wifiQr(sampleWifi).payload,
+        email: emailQr(sampleEmail).payload,
     };
     const payload = isExample ? examples[activeType] : draft.payload;
     const matrix = useMemo(() => payload ? qrMatrix(payload) : null, [payload]);
@@ -492,6 +500,9 @@ export default function QrGenerator() {
                     <div role="tabpanel" id={`${formId}-wifi-panel`} aria-labelledby={`${formId}-wifi-tab`} hidden={activeType !== 'wifi'}>
                         <WifiQrForm value={wifi} onChange={setWifi} error={formError('wifi')}/>
                     </div>
+                    <div role="tabpanel" id={`${formId}-email-panel`} aria-labelledby={`${formId}-email-tab`} hidden={activeType !== 'email'}>
+                        <EmailQrForm value={email} onChange={setEmail} error={formError('email')}/>
+                    </div>
                 </form>
             </div>
             <div className="cq-preview-spotlight">
@@ -513,6 +524,11 @@ export default function QrGenerator() {
                                 <Icon name={previewWifi.security === 'nopass' ? 'unlock' : 'lock'} size={10}/>
                                 <span>{wifiSecurity[previewWifi.security]} · {previewWifi.hidden ? 'Hidden Network' : 'Visible Network'}</span>
                             </p>
+                        </div>}
+                        {activeType === 'email' && <div className="cq-contact-details" role="region" aria-label="Email in the phone preview" tabIndex={0}>
+                            <PreviewRow icon="mail" value={previewEmail.recipient}/>
+                            <PreviewRow icon="note" label="Subject" value={previewEmail.subject}/>
+                            <PreviewRow icon="note" value={previewEmail.body}/>
                         </div>}
                     </QrPhone>
                     <div className="cq-exports" role="group" aria-label="QR code exports"
