@@ -1,6 +1,6 @@
 import type { QrResult } from './types';
 
-export const wifiSecurity = { WPA: 'WPA / WPA2', WEP: 'WEP', nopass: 'No password' } as const;
+export const wifiSecurity = { WPA: 'WPA/WPA2', WEP: 'WEP', nopass: 'No Password' } as const;
 export type Wifi = { ssid: string; password: string; security: keyof typeof wifiSecurity; hidden: boolean };
 export const emptyWifi = (): Wifi => ({ ssid: '', password: '', security: 'WPA', hidden: false });
 export const sampleWifi: Wifi = { ssid: 'Studio Wi-Fi', password: 'welcome123', security: 'WPA', hidden: false };

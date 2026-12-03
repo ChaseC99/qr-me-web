@@ -31,6 +31,8 @@ const icons = {
     plus: <path d="M12 6v12M6 12h12"/>,
     close: <path d="M7 7l10 10M17 7 7 17"/>,
     lock: <><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></>,
+    unlock: <><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V6a4 4 0 0 1 8 0"/></>,
+    key: <><circle cx="12" cy="7" r="5"/><circle cx="12" cy="6" r="1"/><path d="M9 11v9l3 2 3-3-2-2 2-2-2-2v-1"/></>,
     chevron: <path d="m6 9 6 6 6-6"/>,
 };
 type IconName = keyof typeof icons;
@@ -242,7 +244,7 @@ function AppDownloadCta({ onClick }: { onClick: () => void }) {
 const qrTypes = [
     { id: 'contact', label: 'Contact', icon: 'person', headline: 'contact', description: 'Easily share your contact with a QR code that adds your details right into their Contacts app.' },
     { id: 'website', label: 'Website', icon: 'link', headline: 'website', description: 'Share a link with a QR code that opens your website right in their browser.' },
-    { id: 'wifi', label: 'Wi-Fi', icon: 'wifi', headline: 'Wi-Fi', description: 'Share your network with a QR code that makes connecting easy.' },
+    { id: 'wifi', label: 'Wi-Fi', icon: 'wifi', headline: 'Wi-Fi', description: 'Connect to the Wi-Fi network by simply scanning the QR code' },
 ] as const;
 type QrType = typeof qrTypes[number]['id'];
 
@@ -501,9 +503,16 @@ export default function QrGenerator() {
                             <PreviewRow icon="link" value={previewUrl}/>
                         </div>}
                         {activeType === 'wifi' && <div className="cq-contact-details" role="region" aria-label="Wi-Fi in the phone preview" tabIndex={0}>
-                            <PreviewRow icon="wifi" value={previewWifi.ssid}/>
-                            <PreviewRow icon="lock" value={wifiSecurity[previewWifi.security]}/>
-                            {previewWifi.hidden && <PreviewRow icon="wifi" value="Hidden network"/>}
+                            <div className="cq-wifi-card">
+                                <div className="cq-wifi-row"><Icon name="wifi" size={17}/><span className="cq-contact-value">{previewWifi.ssid}</span></div>
+                                {previewWifi.security !== 'nopass' && previewWifi.password && <div className="cq-wifi-row">
+                                    <Icon name="key" size={17}/><span className="cq-contact-value">{previewWifi.password}</span>
+                                </div>}
+                            </div>
+                            <p className="cq-wifi-summary">
+                                <Icon name={previewWifi.security === 'nopass' ? 'unlock' : 'lock'} size={10}/>
+                                <span>{wifiSecurity[previewWifi.security]} · {previewWifi.hidden ? 'Hidden Network' : 'Visible Network'}</span>
+                            </p>
                         </div>}
                     </QrPhone>
                     <div className="cq-exports" role="group" aria-label="QR code exports"
