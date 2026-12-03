@@ -1,8 +1,9 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import AppDownloadDialog from './AppDownloadDialog';
+import DropdownSelect from './DropdownSelect';
 import WebsiteQrForm from './qr-forms/WebsiteQrForm';
 import EmailQrForm from './qr-forms/EmailQrForm';
-import { emptyEmail, sampleEmail, emailQr } from '../qr/email';
+import { emptyEmail, sampleEmail, emailQr, emailRecipientTypes } from '../qr/email';
 import WifiQrForm from './qr-forms/WifiQrForm';
 import { emptyWifi, sampleWifi, wifiQr, wifiSecurity } from '../qr/wifi';
 import type { QrResult } from '../qr/types';
@@ -73,12 +74,8 @@ function Field({ label, value, onChange, placeholder, type = 'text', onRemove, a
 
 function TypeSelect({ kind, value, index, onChange }: { kind: ListKey; value: string; index: number; onChange: (value: string) => void }) {
     return <div className="cq-type cq-type-select">
-        <Icon name={listMeta[kind].icon}/>
-        <span className="cq-type-label" aria-hidden="true">{value}</span>
-        <span className="cq-select-chevron"><Icon name="chevron" size={12}/></span>
-        <select aria-label={`${listMeta[kind].label} ${index + 1} type`} value={value} onChange={event => onChange(event.target.value)}>
-            {contactTypes[kind].map(type => <option key={type}>{type}</option>)}
-        </select>
+        <DropdownSelect label={`${listMeta[kind].label} ${index + 1} type`} value={value} onChange={onChange}
+            options={contactTypes[kind].map(type => ({ value: type, label: type }))} icon={<Icon name={listMeta[kind].icon}/>}/>
     </div>;
 }
 
@@ -526,7 +523,8 @@ export default function QrGenerator() {
                             </p>
                         </div>}
                         {activeType === 'email' && <div className="cq-contact-details" role="region" aria-label="Email in the phone preview" tabIndex={0}>
-                            <PreviewRow icon="mail" value={previewEmail.recipient}/>
+                            {previewEmail.recipients.map(recipient => <PreviewRow key={recipient.id} icon="mail"
+                                label={emailRecipientTypes[recipient.type]} value={recipient.address}/>)}
                             <PreviewRow icon="note" label="Subject" value={previewEmail.subject}/>
                             <PreviewRow icon="note" value={previewEmail.body}/>
                         </div>}
