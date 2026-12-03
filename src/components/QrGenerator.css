@@ -46,6 +46,15 @@
 .cq-field-label { font-size: 10.5px; font-weight: 600; color: #8a8070; letter-spacing: .2px; line-height: 15px; }
 .cq-field input, .cq-list-row input, .cq-type select { border: 0; outline: 0; padding: 0; margin: 0; background: transparent; color: var(--cq-ink); font-size: 14px; width: 100%; min-width: 0; }
 .cq-field input { line-height: 20px; height: 20px; }
+.cq-multiline { height: auto; padding-block: 10px; }
+.cq-multiline textarea { width: 100%; min-height: 100px; resize: vertical; border: 0; outline: 0; background: transparent; color: var(--cq-ink); font: inherit; font-size: 14px; line-height: 1.5; padding: 0; }
+.cq-wifi-credentials { display: flex; align-items: stretch; gap: 10px; }
+.cq-wifi-credentials .cq-field { flex: 1; }
+.cq-wifi-security { display: flex; flex-direction: column; justify-content: center; flex: 0 0 auto; height: 52px; padding: 6px 12px; border: 1px solid var(--cq-line); border-radius: 12px; background: #fff; }
+.cq-wifi-security select { height: 20px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--cq-ink); font-size: 14px; cursor: pointer; }
+.cq-wifi-security:focus-within { border-color: var(--cq-deep); box-shadow: 0 0 0 3px var(--cq-wash); }
+.cq-checkbox { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.cq-checkbox input { accent-color: var(--cq-cyan-ink); }
 .cq-form input::placeholder { color: #a79d8e; opacity: 1; }
 .cq-field:focus-within, .cq-list-row:focus-within { border-color: var(--cq-deep); box-shadow: 0 0 0 3px var(--cq-wash); }
 .cq-remove { border: 0; border-radius: 7px; background: none; color: #8a8070; opacity: 0; pointer-events: none; padding: 2px; display: grid; place-items: center; flex: 0 0 auto; transition: opacity .15s; }
@@ -135,6 +144,12 @@
 .cq-contact-row > div { min-width: 0; }
 .cq-contact-label { display: block; font-size: 9px; color: #5c6268; }
 .cq-contact-value { display: block; overflow-wrap: anywhere; white-space: pre-wrap; }
+.cq-wifi-card { background: #f0f1f3; border-radius: 8px; overflow: hidden; }
+.cq-wifi-row { position: relative; display: flex; align-items: center; gap: 9px; padding: 9px; font-size: 11px; line-height: 1.4; }
+.cq-wifi-row > .cq-icon { color: #8a9096; }
+.cq-wifi-row > .cq-contact-value { min-width: 0; }
+.cq-wifi-row + .cq-wifi-row::before { content: ''; position: absolute; top: 0; left: 35px; right: 9px; height: 1px; background: #dfe1e4; }
+.cq-wifi-summary { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 8px 0 0; color: #8a9096; font-size: 9px; line-height: 1.4; text-align: center; }
 .cq-phone-home { flex-shrink: 0; height: 4px; width: 86px; border-radius: 4px; background: #17191a; margin: 13px auto 7px; }
 .cq-exports { position: relative; display: flex; gap: 8px; width: 100%; margin-top: 24px; border-radius: 11px; }
 .cq-exports[tabindex="0"] { cursor: help; }
