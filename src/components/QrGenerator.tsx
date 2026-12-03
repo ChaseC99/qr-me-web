@@ -2,6 +2,8 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'rea
 import AppDownloadDialog from './AppDownloadDialog';
 import DropdownSelect from './DropdownSelect';
 import WebsiteQrForm from './qr-forms/WebsiteQrForm';
+import PhoneQrForm from './qr-forms/PhoneQrForm';
+import { samplePhone, phoneQr } from '../qr/phone';
 import SmsQrForm from './qr-forms/SmsQrForm';
 import { emptySms, sampleSms, smsQr } from '../qr/sms';
 import EmailQrForm from './qr-forms/EmailQrForm';
@@ -249,6 +251,7 @@ const qrTypes = [
     { id: 'wifi', label: 'Wi-Fi', icon: 'wifi', headline: 'Wi-Fi', description: 'Connect to the Wi-Fi network by simply scanning the QR code' },
     { id: 'email', label: 'Email', icon: 'mail', headline: 'email', description: 'Make it easy to reach you with a ready-to-compose email.' },
     { id: 'sms', label: 'SMS', icon: 'sms', headline: 'message', description: 'Start a text conversation with a phone number and an optional message.' },
+    { id: 'phone', label: 'Phone', icon: 'phone', headline: 'number', description: 'Share a phone number with a QR code that opens the dialer.' },
 ] as const;
 type QrType = typeof qrTypes[number]['id'];
 
@@ -262,6 +265,8 @@ export default function QrGenerator() {
     const emailResult = useMemo(() => emailQr(email), [email]);
     const [sms, setSms] = useState(emptySms);
     const smsResult = useMemo(() => smsQr(sms), [sms]);
+    const [phone, setPhone] = useState('');
+    const phoneResult = useMemo(() => phoneQr(phone), [phone]);
     const selectedType = qrTypes.find(type => type.id === activeType)!;
     const typeLabel = selectedType.label;
     const [contact, setContact] = useState(emptyContact);
@@ -293,10 +298,12 @@ export default function QrGenerator() {
         wifi: wifiResult,
         email: emailResult,
         sms: smsResult,
+        phone: phoneResult,
     };
     const draft = results[activeType];
     const isExample = draft.empty;
     const previewUrl = results.website.empty ? 'https://example.com/' : results.website.payload;
+    const previewPhone = phoneResult.empty ? samplePhone : phone;
     const previewSms = smsResult.empty ? sampleSms : sms;
     const previewEmail = emailResult.empty ? sampleEmail : email;
     const previewWifi = wifiResult.empty ? sampleWifi : wifi;
@@ -304,6 +311,7 @@ export default function QrGenerator() {
         contact: contactVCard(sampleContact), website: 'https://example.com/', wifi: wifiQr(sampleWifi).payload,
         email: emailQr(sampleEmail).payload,
         sms: smsQr(sampleSms).payload,
+        phone: phoneQr(samplePhone).payload,
     };
     const payload = isExample ? examples[activeType] : draft.payload;
     const matrix = useMemo(() => payload ? qrMatrix(payload) : null, [payload]);
@@ -512,6 +520,9 @@ export default function QrGenerator() {
                     <div role="tabpanel" id={`${formId}-sms-panel`} aria-labelledby={`${formId}-sms-tab`} hidden={activeType !== 'sms'}>
                         <SmsQrForm value={sms} onChange={setSms} error={formError('sms')}/>
                     </div>
+                    <div role="tabpanel" id={`${formId}-phone-panel`} aria-labelledby={`${formId}-phone-tab`} hidden={activeType !== 'phone'}>
+                        <PhoneQrForm value={phone} onChange={setPhone} error={formError('phone')}/>
+                    </div>
                 </form>
             </div>
             <div className="cq-preview-spotlight">
@@ -544,6 +555,9 @@ export default function QrGenerator() {
                         {activeType === 'sms' && <div className="cq-contact-details" role="region" aria-label="SMS in the phone preview" tabIndex={0}>
                             <PreviewRow icon="phone" value={previewSms.phone}/>
                             <PreviewRow icon="sms" value={previewSms.message}/>
+                        </div>}
+                        {activeType === 'phone' && <div className="cq-contact-details" role="region" aria-label="Phone number in the phone preview" tabIndex={0}>
+                            <PreviewRow icon="phone" value={previewPhone}/>
                         </div>}
                     </QrPhone>
                     <div className="cq-exports" role="group" aria-label="QR code exports"
