@@ -253,8 +253,8 @@ const qrTypes = [
     { id: 'wifi', label: 'Wi-Fi', icon: 'wifi', headline: 'Wi-Fi', description: 'Connect to the Wi-Fi network by simply scanning the QR code' },
     { id: 'email', label: 'Email', icon: 'mail', headline: 'email', description: 'Make it easy to reach you with a ready-to-compose email.' },
     { id: 'sms', label: 'SMS', icon: 'sms', headline: 'message', description: 'Start a text conversation with a phone number and an optional message.' },
-    { id: 'phone', label: 'Phone', icon: 'phone', headline: 'number', description: 'Share a phone number with a QR code that opens the dialer.' },
-    { id: 'text', label: 'Text', icon: 'note', headline: 'text', description: 'Put a note, instructions, or any text into a QR code.' },
+    { id: 'phone', label: 'Phone', icon: 'phone', headline: 'number', description: 'Quickly start a phone call straight from the QR code.' },
+    { id: 'text', label: 'Text', icon: 'note', headline: 'text', description: 'Encode text directly into a QR code.' },
 ] as const;
 type QrType = typeof qrTypes[number]['id'];
 
