@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import AppDownloadDialog from './AppDownloadDialog';
 import DropdownSelect from './DropdownSelect';
 import WebsiteQrForm from './qr-forms/WebsiteQrForm';
@@ -265,6 +265,94 @@ const qrTypes = [
     { id: 'event', label: 'Event', icon: 'calendar', headline: 'event', description: 'Share an event with a QR code that makes adding it to a calendar easy.' },
 ] as const;
 type QrType = typeof qrTypes[number]['id'];
+const moreTypes = qrTypes.filter(type => ['sms', 'phone', 'text'].includes(type.id));
+const mainTypes = qrTypes.filter(type => !moreTypes.includes(type));
+
+function QrTypeTabs({ activeType, formId, onSelect }: { activeType: QrType; formId: string; onSelect: (type: QrType) => void }) {
+    const [open, setOpen] = useState(false);
+    const container = useRef<HTMLDivElement>(null);
+    const trigger = useRef<HTMLButtonElement>(null);
+    const menuItems = useRef<(HTMLButtonElement | null)[]>([]);
+    const initialMenuIndex = useRef(0);
+    const selectedMore = moreTypes.find(type => type.id === activeType);
+    const moreTabId = `${formId}-more-tab`;
+    const menuId = `${formId}-more-menu`;
+
+    useEffect(() => {
+        if (!open) return;
+        menuItems.current[initialMenuIndex.current]?.focus({ preventScroll: true });
+        const dismiss = (event: PointerEvent) => {
+            if (event.target instanceof Node && !container.current?.contains(event.target)) setOpen(false);
+        };
+        document.addEventListener('pointerdown', dismiss);
+        return () => document.removeEventListener('pointerdown', dismiss);
+    }, [open]);
+
+    const showMenu = (last = false) => {
+        const selectedIndex = moreTypes.findIndex(type => type.id === activeType);
+        initialMenuIndex.current = selectedIndex >= 0 ? selectedIndex : last ? moreTypes.length - 1 : 0;
+        setOpen(true);
+    };
+    const closeMenu = () => {
+        setOpen(false);
+        trigger.current?.focus({ preventScroll: true });
+    };
+    const navigateTabs = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        const count = mainTypes.length + 1;
+        const next = event.key === 'ArrowRight' ? (index + 1) % count
+            : event.key === 'ArrowLeft' ? (index + count - 1) % count
+            : event.key === 'Home' ? 0 : event.key === 'End' ? count - 1 : null;
+        if (next === null) return;
+        event.preventDefault();
+        setOpen(false);
+        if (next === mainTypes.length) trigger.current?.focus({ preventScroll: true });
+        else {
+            onSelect(mainTypes[next].id);
+            document.getElementById(`${formId}-${mainTypes[next].id}-tab`)?.focus({ preventScroll: true });
+        }
+    };
+
+    return <div ref={container} className="cq-tabs"
+        onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
+        <div className="cq-tab-bar" role="tablist" aria-label="QR code type">
+            {mainTypes.map(({ id, label, icon }, index) => <button key={id} type="button" role="tab"
+                id={`${formId}-${id}-tab`} aria-selected={activeType === id} aria-controls={`${formId}-${id}-panel`}
+                tabIndex={activeType === id ? 0 : -1} onClick={() => { setOpen(false); onSelect(id); }}
+                onKeyDown={event => navigateTabs(event, index)}><Icon name={icon} size={17}/>{label}</button>)}
+            <button ref={trigger} type="button" role="tab" id={moreTabId} className="cq-more-tab"
+                aria-selected={!!selectedMore} aria-haspopup="menu" aria-expanded={open}
+                aria-controls={`${menuId}${selectedMore ? ` ${formId}-${selectedMore.id}-panel` : ''}`}
+                aria-label={selectedMore ? `${selectedMore.label}, more QR code types` : 'More QR code types'}
+                tabIndex={selectedMore ? 0 : -1} onClick={() => { if (open) setOpen(false); else showMenu(); }}
+                onKeyDown={event => {
+                    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                        event.preventDefault();
+                        showMenu(event.key === 'ArrowUp');
+                    } else navigateTabs(event, mainTypes.length);
+                }}>
+                <span>{selectedMore?.label ?? 'More'}</span>
+                <Icon name="chevron" size={13}/>
+            </button>
+        </div>
+        <div id={menuId} className="cq-more-menu" role="menu" aria-label="More QR code types" hidden={!open}>
+            {moreTypes.map(({ id, label, icon }, index) => <button key={id} type="button" role="menuitemradio"
+                ref={element => { menuItems.current[index] = element; }} aria-checked={activeType === id} tabIndex={-1}
+                onClick={() => { onSelect(id); closeMenu(); }}
+                onKeyDown={event => {
+                    if (event.altKey || event.ctrlKey || event.metaKey) return;
+                    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeMenu(); return; }
+                    const next = event.key === 'ArrowDown' ? (index + 1) % moreTypes.length
+                        : event.key === 'ArrowUp' ? (index + moreTypes.length - 1) % moreTypes.length
+                        : event.key === 'Home' ? 0 : event.key === 'End' ? moreTypes.length - 1
+                        : event.key.length === 1 && event.key !== ' ' ? moreTypes.findIndex(type => type.label.toLowerCase().startsWith(event.key.toLowerCase())) : -1;
+                    if (next < 0) return;
+                    event.preventDefault();
+                    menuItems.current[next]?.focus({ preventScroll: true });
+                }}><Icon name={icon} size={17}/><span>{label}</span></button>)}
+        </div>
+    </div>;
+}
 
 export default function QrGenerator() {
     const [activeType, setActiveType] = useState<QrType>('contact');
@@ -459,21 +547,7 @@ export default function QrGenerator() {
                     <p className="cq-subtitle">{selectedType.description}</p>
                 </header>
                 <p className="cq-privacy"><Icon name="lock"/>Made in your browser. Your QR code details aren’t uploaded or saved.</p>
-                <div className="cq-tabs" role="tablist" aria-label="QR code type">
-                    {qrTypes.map(({ id, label, icon }, index) => <button key={id} type="button" role="tab"
-                        id={`${formId}-${id}-tab`} aria-selected={activeType === id} aria-controls={`${formId}-${id}-panel`}
-                        tabIndex={activeType === id ? 0 : -1} onClick={() => selectType(id)}
-                        onFocus={event => event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })}
-                        onKeyDown={event => {
-                            const next = event.key === 'ArrowRight' ? (index + 1) % qrTypes.length
-                                : event.key === 'ArrowLeft' ? (index + qrTypes.length - 1) % qrTypes.length
-                                : event.key === 'Home' ? 0 : event.key === 'End' ? qrTypes.length - 1 : null;
-                            if (next === null) return;
-                            event.preventDefault();
-                            selectType(qrTypes[next].id);
-                            document.getElementById(`${formId}-${qrTypes[next].id}-tab`)?.focus();
-                        }}><Icon name={icon} size={17}/>{label}</button>)}
-                </div>
+                <QrTypeTabs activeType={activeType} formId={formId} onSelect={selectType}/>
                 <form ref={form} id={formId} className={`cq-form${formHighlighted ? ' cq-form-highlighted' : ''}`} aria-label={`Create your ${activeType} QR code`} autoComplete="off" noValidate onSubmit={event => event.preventDefault()}>
                     <div role="tabpanel" id={`${formId}-contact-panel`} aria-labelledby={`${formId}-contact-tab`} hidden={activeType !== 'contact'}>
                         <div className="cq-stack">
@@ -548,13 +622,13 @@ export default function QrGenerator() {
                     <div role="tabpanel" id={`${formId}-email-panel`} aria-labelledby={`${formId}-email-tab`} hidden={activeType !== 'email'}>
                         <EmailQrForm value={email} onChange={setEmail} error={formError('email')}/>
                     </div>
-                    <div role="tabpanel" id={`${formId}-sms-panel`} aria-labelledby={`${formId}-sms-tab`} hidden={activeType !== 'sms'}>
+                    <div role="tabpanel" id={`${formId}-sms-panel`} aria-labelledby={`${formId}-more-tab`} hidden={activeType !== 'sms'}>
                         <SmsQrForm value={sms} onChange={setSms} error={formError('sms')}/>
                     </div>
-                    <div role="tabpanel" id={`${formId}-phone-panel`} aria-labelledby={`${formId}-phone-tab`} hidden={activeType !== 'phone'}>
+                    <div role="tabpanel" id={`${formId}-phone-panel`} aria-labelledby={`${formId}-more-tab`} hidden={activeType !== 'phone'}>
                         <PhoneQrForm value={phone} onChange={setPhone} error={formError('phone')}/>
                     </div>
-                    <div role="tabpanel" id={`${formId}-text-panel`} aria-labelledby={`${formId}-text-tab`} hidden={activeType !== 'text'}>
+                    <div role="tabpanel" id={`${formId}-text-panel`} aria-labelledby={`${formId}-more-tab`} hidden={activeType !== 'text'}>
                         <TextQrForm value={text} onChange={setText} error={formError('text')}/>
                     </div>
                     <div role="tabpanel" id={`${formId}-location-panel`} aria-labelledby={`${formId}-location-tab`} hidden={activeType !== 'location'}>
