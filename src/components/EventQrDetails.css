@@ -1,0 +1,7 @@
+.cq-event-card { background: #f0f1f3; border-radius: 8px; padding: 10px; font-size: 11px; line-height: 1.4; }
+.cq-event-title { display: block; padding-bottom: 8px; font-size: 13px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.cq-event-detail-row { display: flex; align-items: flex-start; gap: 8px; padding-block: 8px; border-top: 1px solid #dfe1e4; }
+.cq-event-detail-row:last-child { padding-bottom: 0; }
+.cq-event-detail-row > svg { flex: 0 0 auto; margin-top: 1px; color: #8a9096; }
+.cq-event-detail-row > div { min-width: 0; }
+.cq-event-detail-secondary { display: block; margin-top: 2px; color: #5c6268; font-size: 10px; }

@@ -15,15 +15,15 @@ import Headline from '../components/Headline.astro';
 import Layout from '../layouts/Layout.astro';
 import FAQ from '../components/FAQ.astro';
 import StarRating from '../components/StarRating';
-import ContactQrGenerator from '../components/ContactQrGenerator';
+import QrGenerator from '../components/QrGenerator';
 import { DESKTOP_QR_MEDIA } from '../constants';
 ---
 
-<Layout>
+<Layout pageDescription="Create free QR codes in your browser. Preview, download, and share with QR Me.">
 	<Headline />
 
 	{/* Hydrate only for wide, mouse/trackpad-only desktops; CSS uses the same gate. */}
-	<ContactQrGenerator client:media={DESKTOP_QR_MEDIA} />
+	<QrGenerator client:media={DESKTOP_QR_MEDIA} />
 
 	<section id="features">
 		<div class="main-feature">

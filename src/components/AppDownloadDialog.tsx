@@ -3,7 +3,8 @@ import appStoreBadge from '../images/apple/appstore_black.svg';
 import googlePlayBadge from '../images/android/google-play-badge.png';
 import { CAMPAIGN_IDS } from '../constants';
 import { attributeStoreLinks, getDownloadQrUrl, getStoreUrl } from '../utils';
-import { qrMatrix, qrMeWebsite, qrSvg } from '../contact-qr';
+import { qrMeWebsite } from '../qr/contact';
+import { qrMatrix, qrSvg } from '../qr/render';
 import StarRating from './StarRating';
 import './AppDownloadDialog.css';
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { contactVCard, emptyContact, emptyPostalAddress, hasContactDetails, qrFileName, qrMatrix, qrSvg } from '../src/contact-qr.ts';
+import { contactVCard, emptyContact, emptyPostalAddress, hasContactDetails, qrFileName } from '../src/qr/contact.ts';
+import { qrMatrix, qrSvg } from '../src/qr/render.ts';
 
 test('an empty or whitespace-only contact returns to the sample regardless of row labels', () => {
     assert.equal(hasContactDetails(emptyContact()), false);
