@@ -37,7 +37,7 @@ html:has(.cq-app-dialog[open]) { overflow: hidden; }
     color: #526068;
 }
 .cq-dialog-close:hover { background: #fff; color: var(--cq-ink); }
-.cq-dialog-logo { display: block; margin: 0 auto 22px; filter: drop-shadow(0 6px 9px rgba(22, 70, 81, .08)); }
+.cq-dialog-logo { display: block; margin: 0 auto 22px; }
 .cq-app-dialog h2 { margin: 0 0 16px; font-size: 34px; line-height: 1.12; font-weight: 650; letter-spacing: -1px; }
 .cq-dialog-lede { max-width: 350px; margin: 0 auto; color: #514c44; font-size: 16px; line-height: 1.6; text-wrap: balance; }
 .cq-dialog-badges { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; margin: 28px 0 16px; }
