@@ -44,7 +44,7 @@ export default function AppDownloadDialog({ open, onClose }: { open: boolean; on
         <button type="button" className="cq-dialog-close" aria-label="Close app information" autoFocus onClick={() => dialog.current?.close()}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
         </button>
-        <img className="cq-dialog-logo" src="/logo.png" width="72" height="72" alt=""/>
+        <img className="qrme-logo cq-dialog-logo" src="/logo.svg" width="72" height="72" alt=""/>
         <h2 id={titleId}><span className="cq-highlight">QR Me - Contact</span></h2>
         <p id={descriptionId} className="cq-dialog-lede">Quickly and easily share your contact info with a QR code</p>
         <div className="cq-dialog-badges">

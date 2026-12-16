@@ -1,0 +1,229 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" color="#091C32">
+  <title>QR Me</title>
+  <!-- Default artwork from icon-composer-layers/QRMe.icon, with square corners for the web. -->
+  <rect width="1024" height="1024" fill="#AEF"/>
+  <defs>
+    <!-- Each 84-unit finder has a 16-unit frame and an 8-unit inner gap. -->
+    <g id="finder">
+      <rect id="finder-frame" x="8" y="8" width="68" height="68" rx="14"
+            fill="none" stroke="currentColor" stroke-width="16" />
+      <rect id="finder-center" x="24" y="24" width="36" height="36" rx="7" />
+    </g>
+    <rect id="block" width="16" height="16" rx="3" />
+  </defs>
+
+  <!-- 256 × 256 units at 2.75 px per unit, with 160 px on each side.
+       Use a 4-unit grid and a 3-unit radius for pattern corners. -->
+  <g id="qr" fill="currentColor" transform="translate(160 160) scale(2.75)">
+    <use id="finder-top-left" href="#finder" x="0" y="0" />
+    <use id="finder-top-right" href="#finder" x="172" y="0" />
+    <use id="finder-bottom-left" href="#finder" x="0" y="172" />
+
+    <path id="qr-top-connected" d="
+      M92 3 Q92 0 95 0
+      H105 Q108 0 108 3
+      V13 Q108 16 111 16
+      H129 Q132 16 132 19
+      V33 Q132 36 135 36
+      H161 Q164 36 164 39
+      V73 Q164 76 161 76
+      H151 Q148 76 148 73
+      V63 Q148 60 145 60
+      H127 Q124 60 124 57
+      V51 Q124 48 121 48
+      H111 Q108 48 108 45
+      V35 Q108 32 105 32
+      H95 Q92 32 92 29 Z" />
+
+    <path id="qr-top-corner" d="
+      M132 3 Q132 0 135 0
+      H161 Q164 0 164 3
+      V25 Q164 28 161 28
+      H151 Q148 28 148 25
+      V19 Q148 16 145 16
+      H135 Q132 16 132 13 Z" />
+
+    <path id="qr-middle-connected" d="
+      M92 55 Q92 52 95 52
+      H105 Q108 52 108 55
+      V65 Q108 68 111 68
+      H129 Q132 68 132 71
+      V81 Q132 84 135 84
+      H161 Q164 84 164 87
+      V97 Q164 100 161 100
+      H143 Q140 100 140 103
+      V117 Q140 120 137 120
+      H127 Q124 120 124 117
+      V107 Q124 104 121 104
+      H111 Q108 104 108 101
+      V87 Q108 84 105 84
+      H95 Q92 84 92 81 Z" />
+
+    <path id="qr-left-connected" fill-rule="evenodd" d="
+      M0 95 Q0 92 3 92
+      H13 Q16 92 16 95
+      V105 Q16 108 19 108
+      H45 Q48 108 48 111
+      V121 Q48 124 51 124
+      H65 Q68 124 68 121
+      V111 Q68 108 65 108
+      H51 Q48 108 48 105
+      V95 Q48 92 51 92
+      H89 Q92 92 92 95
+      V109 Q92 112 95 112
+      H113 Q116 112 116 115
+      V129 Q116 132 119 132
+      H129 Q132 132 132 135
+      V169 Q132 172 135 172
+      H145 Q148 172 148 175
+      V185 Q148 188 145 188
+      H119 Q116 188 116 185
+      V159 Q116 156 113 156
+      H95 Q92 156 92 159
+      V161 Q92 164 89 164
+      H51 Q48 164 48 161
+      V135 Q48 132 45 132
+      H35 Q32 132 32 135
+      V141 Q32 144 29 144
+      H19 Q16 144 16 141
+      V135 Q16 132 13 132
+      H3 Q0 132 0 129 Z
+      M76 131 Q76 128 79 128
+      H89 Q92 128 92 131
+      V141 Q92 144 89 144
+      H79 Q76 144 76 141 Z" />
+    <use href="#block" x="0" y="148" />
+    <use href="#block" x="28" y="148" />
+
+    <path id="qr-lower-connected" d="
+      M92 175 Q92 172 95 172
+      H105 Q108 172 108 175
+      V193 Q108 196 111 196
+      H121 Q124 196 124 199
+      V209 Q124 212 121 212
+      H95 Q92 212 92 209 Z" />
+    <rect id="qr-lower-single" x="92" y="224" width="16" height="32" rx="3" />
+
+    <path id="qr-right-upper" d="
+      M216 95 Q216 92 219 92
+      H253 Q256 92 256 95
+      V121 Q256 124 253 124
+      H235 Q232 124 232 121
+      V111 Q232 108 229 108
+      H219 Q216 108 216 105 Z" />
+
+    <path id="qr-right-middle" d="
+      M232 135 Q232 132 235 132
+      H253 Q256 132 256 135
+      V161 Q256 164 253 164
+      H243 Q240 164 240 161
+      V151 Q240 148 237 148
+      H235 Q232 148 232 145 Z" />
+
+    <path id="qr-right-lower" d="
+      M224 175 Q224 172 227 172
+      H237 Q240 172 240 175
+      V177 Q240 180 243 180
+      H253 Q256 180 256 183
+      V201 Q256 204 253 204
+      H243 Q240 204 240 201
+      V199 Q240 196 237 196
+      H227 Q224 196 224 193 Z" />
+
+    <path id="qr-upper-inset" d="
+      M172 95 Q172 92 175 92
+      H197 Q200 92 200 95
+      V105 Q200 108 203 108
+      H213 Q216 108 216 111
+      V121 Q216 124 213 124
+      H187 Q184 124 184 121
+      V111 Q184 108 181 108
+      H175 Q172 108 172 105 Z" />
+
+    <path id="qr-center-step" d="
+      M152 119 Q152 116 155 116
+      H165 Q168 116 168 119
+      V121 Q168 124 171 124
+      H173 Q176 124 176 127
+      V137 Q176 140 173 140
+      H163 Q160 140 160 143
+      V149 Q160 152 157 152
+      H147 Q144 152 144 149
+      V131 Q144 128 147 128
+      H149 Q152 128 152 125 Z" />
+
+    <path id="qr-center-connected" fill-rule="evenodd" d="
+      M184 135 Q184 132 187 132
+      H221 Q224 132 224 135
+      V149 Q224 152 221 152
+      H215 Q212 152 212 155
+      V165 Q212 168 209 168
+      H203 Q200 168 200 171
+      V185 Q200 188 197 188
+      H183 Q180 188 180 191
+      V201 Q180 204 177 204
+      H159 Q156 204 156 201
+      V191 Q156 188 159 188
+      H161 Q164 188 164 185
+      V175 Q164 172 161 172
+      H159 Q156 172 156 169
+      V163 Q156 160 159 160
+      H165 Q168 160 168 157
+      V151 Q168 148 171 148
+      H181 Q184 148 184 145 Z
+      M180 155 Q180 152 183 152
+      H193 Q196 152 196 155
+      V165 Q196 168 193 168
+      H183 Q180 168 180 165 Z" />
+
+    <path id="qr-lower-step" d="
+      M120 223 Q120 220 123 220
+      H133 Q136 220 136 217
+      V215 Q136 212 139 212
+      H177 Q180 212 180 215
+      V225 Q180 228 177 228
+      H167 Q164 228 164 231
+      V237 Q164 240 167 240
+      H177 Q180 240 180 243
+      V253 Q180 256 177 256
+      H123 Q120 256 120 253
+      V243 Q120 240 123 240
+      H133 Q136 240 136 237
+      V235 Q136 232 133 232
+      H123 Q120 232 120 229 Z" />
+
+    <path id="qr-bottom-corner" fill-rule="evenodd" d="
+      M188 199 Q188 196 191 196
+      H205 Q208 196 208 199
+      V205 Q208 208 211 208
+      H225 Q228 208 228 211
+      V221 Q228 224 231 224
+      H241 Q244 224 244 227
+      V253 Q244 256 241 256
+      H203 Q200 256 200 253
+      V247 Q200 244 197 244
+      H191 Q188 244 188 241 Z
+      M208 227 Q208 224 211 224
+      H221 Q224 224 224 227
+      V237 Q224 240 221 240
+      H211 Q208 240 208 237 Z" />
+  </g>
+
+  <defs>
+    <path id="person-shape" d="M592 708 C538 679 503 623 503 557 C503 462 581 384 672 384 C760 384 831 459 831 557 C831 624 793 680 738 708 C778 724 819 754 849 787 C880 823 899 873 910 924 C921 974 923 1036 920 1120 H394 C388 1052 392 997 400 947 C409 893 426 842 455 809 C491 761 541 731 592 708 Z" />
+    <filter id="soft-shadow"
+            filterUnits="userSpaceOnUse"
+            x="0" y="0"
+            width="1024" height="1280"
+            color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="26" />
+      <feOffset dx="10" dy="14" />
+    </filter>
+    <filter id="qrme-soft-contact" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#062238" flood-opacity="0.405"/>
+    </filter>
+  </defs>
+  <use href="#person-shape" color="#0E4362" fill="currentColor" stroke="currentColor"
+       stroke-width="20" stroke-linejoin="round" opacity="0.92" filter="url(#soft-shadow)" />
+  <use href="#person-shape" fill="#A9EEFF" filter="url(#qrme-soft-contact)" />
+</svg>
