@@ -221,7 +221,7 @@ function ContactPhone({ contact, svg, activeField, onInfo, onEdit, formId }: {
 
 function AppDownloadCta({ onClick }: { onClick: () => void }) {
     return <button type="button" className="cq-app-card" aria-haspopup="dialog" onClick={onClick}>
-        <img src="/logo.png" width="40" height="40" alt=""/>
+        <img className="qrme-logo" src="/logo.svg" width="40" height="40" alt=""/>
         <span><strong>Keep this QR code on your phone</strong><span>Get the free QR Me app</span></span>
         <span className="cq-app-arrow" aria-hidden="true">→</span>
     </button>;

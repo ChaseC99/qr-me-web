@@ -24,7 +24,7 @@ import "../styles/variables.css";
 		<title>{title}</title>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-        <link rel="icon" href="/logo.png">
+        <link rel="icon" type="image/png" sizes="128x128" href="/favicon.png">
 		
 		<!-- Meta Tags -->
         <meta name="description" content={pageDescription}>
@@ -33,6 +33,7 @@ import "../styles/variables.css";
         <meta property="og:type" content="website">
         <meta property="og:title" content={title}>
         <meta property="og:description" content={pageDescription}>
+        <meta property="og:image" content="https://qrme.contact/logo.png">
         <meta name="twitter:card" content="summary">
         <meta name="twitter:title" content={title}>
         <meta name="twitter:description" content={pageDescription}>
@@ -66,6 +67,10 @@ import "../styles/variables.css";
 	body {
 		font-family: 'Montserrat', sans-serif;
 		margin: 0;
+	}
+
+	.qrme-logo {
+		border-radius: 25%;
 	}
 
 	h1 {
